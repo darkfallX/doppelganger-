@@ -374,7 +374,13 @@ async function runTirionHeadless(req: PromptDriverRequest, tirionBin: string): P
   }
 }
 
-async function fetchWithBackoff(url: string, init: RequestInit, retries = 4): Promise<Response> {
+export async function fetchWithBackoff(
+  url: string,
+  init: RequestInit,
+  retries = 4,
+  baseDelayMs = 2_000,
+  maxJitterMs = 1_000
+): Promise<Response> {
   let attempt = 0;
   let lastErr: unknown;
   while (attempt <= retries) {
@@ -384,7 +390,7 @@ async function fetchWithBackoff(url: string, init: RequestInit, retries = 4): Pr
       const resp = await fetch(url, { ...init, signal: controller.signal });
       clearTimeout(timeout);
       if (resp.status === 429 || resp.status >= 500) {
-        const delayMs = Math.min(45_000, 2_000 * Math.pow(2, attempt)) + computeRetryJitterMs(1_000);
+        const delayMs = Math.min(45_000, baseDelayMs * Math.pow(2, attempt)) + computeRetryJitterMs(maxJitterMs);
         await new Promise((r) => setTimeout(r, delayMs));
         attempt++;
         continue;
@@ -392,7 +398,7 @@ async function fetchWithBackoff(url: string, init: RequestInit, retries = 4): Pr
       return resp;
     } catch (err) {
       lastErr = err;
-      const delayMs = Math.min(45_000, 2_000 * Math.pow(2, attempt)) + computeRetryJitterMs(1_000);
+      const delayMs = Math.min(45_000, baseDelayMs * Math.pow(2, attempt)) + computeRetryJitterMs(maxJitterMs);
       await new Promise((r) => setTimeout(r, delayMs));
       attempt++;
     }

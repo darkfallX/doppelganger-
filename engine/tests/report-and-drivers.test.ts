@@ -6,14 +6,16 @@ import {
   validateOmegaProofReceipt,
 } from "@future-agi/omega-core/proof-receipts";
 import type { OmegaProofReceiptRecord } from "@future-agi/omega-core/proof-receipt-store";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readAuditEvents, readCheckpoint } from "../src/checkpoint.js";
 import {
   computeRetryJitterMs,
+  fetchWithBackoff,
   getDriverAvailability,
   invokeCodeDriver,
   parseTirionResultJson,
 } from "../src/drivers.js";
+import { resolveWindowsTaskkillPath } from "../src/processTree.js";
 import { resolveGitBinary } from "../src/scout.js";
 import { evaluateCustomInputPair } from "../src/fuzzer.js";
 import { applyHumanDecisionToCase, runDoppelgangerShift } from "../src/omegaPipeline.js";
@@ -52,13 +54,33 @@ describe("Morning Report HTML, Tirion Driver & Omega Proof Receipts", () => {
     expect(parsed.usageSummary).toContain("input_tokens");
   });
 
-  it("computes bounded crypto retry jitter and resolves absolute git binary path", () => {
+  it("computes bounded crypto retry jitter, resolves system binaries, and retries transient HTTP 429/network drops", async () => {
     const jitter = computeRetryJitterMs(1000);
     expect(jitter).toBeGreaterThanOrEqual(0);
     expect(jitter).toBeLessThan(1000);
+
     const gitBin = resolveGitBinary();
     expect(gitBin).toBeTruthy();
     expect(path.isAbsolute(gitBin!)).toBe(true);
+    expect(resolveGitBinary("win32", (p) => p.includes("cmd"))).toContain("git.exe");
+    expect(resolveGitBinary("linux", () => false)).toBeNull();
+    expect(resolveWindowsTaskkillPath("C:\\Windows")).toBe("C:\\Windows\\System32\\taskkill.exe");
+
+    let calls = 0;
+    const mockFetch = vi.fn(async () => {
+      calls++;
+      if (calls === 1) return new Response("rate limited", { status: 429 });
+      if (calls === 2) throw new Error("transient socket reset");
+      return new Response("ok", { status: 200 });
+    });
+    vi.stubGlobal("fetch", mockFetch);
+    try {
+      const resp = await fetchWithBackoff("https://example.test/api", { method: "GET" }, 3, 2, 2);
+      expect(resp.status).toBe(200);
+      expect(calls).toBe(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("synthesizes clean-room Twin deterministically from .d.ts + tests when offline", async () => {

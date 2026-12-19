@@ -3,6 +3,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+export function resolveWindowsTaskkillPath(systemRoot?: string): string {
+  const root = systemRoot || process.env.SystemRoot || "C:\\Windows";
+  return path.win32.join(root, "System32", "taskkill.exe");
+}
+
 /**
  * Terminate a stray child process tree cleanly across Windows (`taskkill /T /F`)
  * and POSIX (`process.kill(-pid, "SIGKILL")` / fallback `pid`).
@@ -21,9 +26,7 @@ export function killProcessTree(pid: number): boolean {
 
   if (process.platform === "win32") {
     try {
-      const systemRoot = process.env.SystemRoot || "C:\\Windows";
-      const taskkillBin = path.join(systemRoot, "System32", "taskkill.exe");
-      execFileSync(taskkillBin, ["/PID", String(pid), "/T", "/F"], {
+      execFileSync(resolveWindowsTaskkillPath(), ["/PID", String(pid), "/T", "/F"], {
         stdio: "ignore",
         windowsHide: true,
         timeout: 5000,

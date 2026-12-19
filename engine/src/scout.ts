@@ -36,9 +36,12 @@ function walkFiles(dir: string, out: string[] = []): string[] {
 const GIT_CANDIDATES_WIN = ["C:\\Program Files\\Git\\cmd\\git.exe", "C:\\Program Files\\Git\\bin\\git.exe"];
 const GIT_CANDIDATES_POSIX = ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
 
-export function resolveGitBinary(): string | null {
-  const list = process.platform === "win32" ? GIT_CANDIDATES_WIN : GIT_CANDIDATES_POSIX;
-  return list.find((candidate) => fs.existsSync(candidate)) ?? null;
+export function resolveGitBinary(
+  platform: NodeJS.Platform = process.platform,
+  existsFn: (p: string) => boolean = fs.existsSync
+): string | null {
+  const list = platform === "win32" ? GIT_CANDIDATES_WIN : GIT_CANDIDATES_POSIX;
+  return list.find((candidate) => existsFn(candidate)) ?? null;
 }
 
 function tryGitOutput(repoPath: string, args: string[]): string | null {
