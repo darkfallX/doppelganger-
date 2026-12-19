@@ -41,25 +41,28 @@ export async function checkSonarQualityGate(existingTaskId?: string): Promise<So
   const token = process.env.SONAR_TOKEN?.trim();
   const projectKey = process.env.SONAR_PROJECT_KEY?.trim() || "";
 
-  if (!token || !projectKey) {
+  if (!projectKey || process.env.DOPPELGANGER_DRIVER?.trim() === "deterministic-fallback") {
     return {
       projectKey: projectKey || "local-advisory-unconfigured",
       gateStatus: "ADVISORY_LOCAL",
       branchCoverageBefore: 0,
       branchCoverageAfter: 0,
       qualityDiffSummary:
-        "SONAR_TOKEN / SONAR_PROJECT_KEY not configured; computed local advisory Twin-vs-Original static complexity diff only.",
+        "SONAR_PROJECT_KEY not configured (or offline deterministic mode); computed local advisory Twin-vs-Original static complexity diff only.",
       scanTaskId: existingTaskId,
     };
   }
 
-  const authHeader = `Basic ${Buffer.from(`${token}:`).toString("base64")}`;
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers.Authorization = `Basic ${Buffer.from(`${token}:`).toString("base64")}`;
+  }
 
   try {
     // Poll existing background CE task first if resuming after crash
-    if (existingTaskId) {
+    if (existingTaskId && token) {
       const ceResp = await fetch(`${host}/api/ce/task?id=${encodeURIComponent(existingTaskId)}`, {
-        headers: { Authorization: authHeader },
+        headers,
       });
       if (ceResp.ok) {
         const ceData = (await ceResp.json()) as { task?: { status?: string } };
@@ -71,11 +74,11 @@ export async function checkSonarQualityGate(existingTaskId?: string): Promise<So
 
     const [gateResp, measuresResp] = await Promise.all([
       fetch(`${host}/api/qualitygates/project_status?projectKey=${encodeURIComponent(projectKey)}`, {
-        headers: { Authorization: authHeader },
+        headers,
       }),
       fetch(
         `${host}/api/measures/component?component=${encodeURIComponent(projectKey)}&metricKeys=branch_coverage,coverage`,
-        { headers: { Authorization: authHeader } }
+        { headers }
       ),
     ]);
 
@@ -92,7 +95,9 @@ export async function checkSonarQualityGate(existingTaskId?: string): Promise<So
       const mJson = (await measuresResp.json()) as {
         component?: { measures?: Array<{ metric: string; value?: string }> };
       };
-      const found = mJson.component?.measures?.find((m) => m.metric === "branch_coverage");
+      const found =
+        mJson.component?.measures?.find((m) => m.metric === "coverage") ??
+        mJson.component?.measures?.find((m) => m.metric === "branch_coverage");
       if (found?.value) branchCov = Number.parseFloat(found.value) || 0;
     }
 
@@ -101,7 +106,7 @@ export async function checkSonarQualityGate(existingTaskId?: string): Promise<So
       gateStatus,
       branchCoverageBefore: branchCov,
       branchCoverageAfter: branchCov,
-      qualityDiffSummary: `SonarQube Cloud quality gate status: ${gateStatus} (branch_coverage=${branchCov}%).`,
+      qualityDiffSummary: `SonarQube Cloud quality gate status: ${gateStatus} (coverage=${branchCov}%).`,
       scanTaskId: existingTaskId || `sonar-${Date.now()}`,
       sonarUrl: `${host}/dashboard?id=${encodeURIComponent(projectKey)}`,
     };
@@ -127,6 +132,7 @@ export async function ensureAdditiveTestPullRequest(options: {
   existingPrNumber?: number;
   outcomeSummary: string;
   receiptFingerprint?: string;
+  allowGitHubPr?: boolean;
 }): Promise<{ prNumber?: number; prUrl?: string; stagedPath: string }> {
   // Always write additive test artifact into runs/<runId>/additive-tests/ cleanly
   // (never touches production source files!).
@@ -140,6 +146,15 @@ export async function ensureAdditiveTestPullRequest(options: {
     .replace(/^\/+/, "");
   if (repoRelPath.startsWith("src/")) {
     throw new Error(`Refused to stage PR file inside production src/: ${repoRelPath}`);
+  }
+
+  // Gatekeeper invariant: never push or open a GitHub PR unless Scribe verification + Killing Proof succeeded!
+  if (options.allowGitHubPr === false) {
+    return {
+      prNumber: undefined,
+      prUrl: undefined,
+      stagedPath: options.generatedTestPath,
+    };
   }
 
   // Idempotency guard: if crash occurred AFTER creating PR, reuse saved prNumber!

@@ -121,8 +121,169 @@ export interface ExportedSymbolSignature {
 }
 
 /**
- * Extract JSDoc comments + exported `.d.ts`-equivalent declarations from an Original TS module
- * without exposing any implementation body to the Twin-Builder.
+ * Returns true when two TypeScript implementations normalize to identical token sequences
+ * (ignoring comments and whitespace), preventing duplicate/cached outputs from counting
+ * as independent multi-twin consensus.
+ */
+export function areImplementationsIdentical(codeA: string, codeB: string): boolean {
+  const normA = tokenizeNormalizedTs(codeA, false).join("\u0001");
+  const normB = tokenizeNormalizedTs(codeB, false).join("\u0001");
+  return normA.length > 0 && normA === normB;
+}
+
+function skipStringOrTemplate(src: string, start: number): number {
+  const quote = src[start];
+  let i = start + 1;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === "\\") {
+      i += 2;
+      continue;
+    }
+    if (quote === "`" && ch === "$" && src[i + 1] === "{") {
+      i = skipBalancedBlock(src, i + 1, "{", "}");
+      continue;
+    }
+    if (ch === quote) {
+      return i + 1;
+    }
+    i++;
+  }
+  return src.length;
+}
+
+function skipComment(src: string, start: number): number {
+  if (src[start] === "/" && src[start + 1] === "/") {
+    let i = start + 2;
+    while (i < src.length && src[i] !== "\n") i++;
+    return i;
+  }
+  if (src[start] === "/" && src[start + 1] === "*") {
+    const end = src.indexOf("*/", start + 2);
+    return end === -1 ? src.length : end + 2;
+  }
+  return start;
+}
+
+function isRegexStartContext(src: string, slashIdx: number): boolean {
+  let j = slashIdx - 1;
+  while (j >= 0 && /[ \t\r\n]/.test(src[j])) j--;
+  if (j < 0) return true;
+  return "(=,:![&|?;{}+-~*".includes(src[j]);
+}
+
+function skipRegexLiteral(src: string, start: number): number {
+  let i = start + 1;
+  let inClass = false;
+  while (i < src.length && src[i] !== "\n" && src[i] !== "\r") {
+    const ch = src[i];
+    if (ch === "\\") {
+      i += 2;
+      continue;
+    }
+    if (ch === "[") inClass = true;
+    else if (ch === "]") inClass = false;
+    else if (ch === "/" && !inClass) {
+      i++;
+      while (i < src.length && /[a-z]/i.test(src[i])) i++;
+      return i;
+    }
+    i++;
+  }
+  return start + 1;
+}
+
+function skipBalancedBlock(src: string, start: number, openCh: string, closeCh: string): number {
+  if (src[start] !== openCh) return start;
+  let depth = 0;
+  let i = start;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === "/" && (src[i + 1] === "/" || src[i + 1] === "*")) {
+      i = skipComment(src, i);
+      continue;
+    }
+    if (ch === "/" && isRegexStartContext(src, i)) {
+      i = skipRegexLiteral(src, i);
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      i = skipStringOrTemplate(src, i);
+      continue;
+    }
+    if (ch === openCh) {
+      depth++;
+    } else if (ch === closeCh) {
+      depth--;
+      if (depth === 0) return i + 1;
+    }
+    i++;
+  }
+  return src.length;
+}
+
+function skipWhitespaceAndComments(
+  src: string,
+  start: number,
+  onJsDoc?: (comment: string) => void
+): number {
+  let i = start;
+  while (i < src.length) {
+    const ch = src[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "/") {
+      i = skipComment(src, i);
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      const end = skipComment(src, i);
+      if (src[i + 2] === "*" && src[i + 3] !== "/") {
+        onJsDoc?.(src.slice(i, end).trim());
+      }
+      i = end;
+      continue;
+    }
+    break;
+  }
+  return i;
+}
+
+function readIdentifier(src: string, start: number): { value: string; end: number } | null {
+  if (start >= src.length || !/[A-Za-z_$]/.test(src[start])) return null;
+  let i = start + 1;
+  while (i < src.length && /[A-Za-z0-9_$]/.test(src[i])) i++;
+  return { value: src.slice(start, i), end: i };
+}
+
+function extractParamNamesFromList(paramsText: string): string[] {
+  const names: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (let i = 0; i < paramsText.length; i++) {
+    const ch = paramsText[i];
+    if (ch === "(" || ch === "{" || ch === "[" || ch === "<") depth++;
+    else if (ch === ")" || ch === "}" || ch === "]" || ch === ">") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      const cleaned = current.trim().replace(/^\.\.\./, "").split(/[?:=]/)[0]?.trim() ?? "";
+      if (cleaned) names.push(cleaned);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  const tail = current.trim().replace(/^\.\.\./, "").split(/[?:=]/)[0]?.trim() ?? "";
+  if (tail) names.push(tail);
+  return names;
+}
+
+/**
+ * Leak-proof token-level TypeScript contract extractor.
+ * Scans top-level declarations while structurally skipping every function `{ ... }` body,
+ * attaching ONLY the immediately adjacent JSDoc comment so implementation code can never
+ * leak into `contract.d.ts` (even when a documented function precedes a documented interface).
  */
 export function extractPublicContractStubs(source: string): {
   dtsText: string;
@@ -130,40 +291,222 @@ export function extractPublicContractStubs(source: string): {
 } {
   const symbols: ExportedSymbolSignature[] = [];
   const lines: string[] = [];
+  let pendingJsDoc = "";
+  let i = 0;
 
-  // Match optional JSDoc immediately preceding `export function ...` without crossing intermediate comments
-  const fnRegex = /(\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*)?export\s+(?:async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(<[^>]+>)?\s*\(([^)]*)\)\s*(?::\s*([^\{]+))?\s*\{/g;
-  let match: RegExpExecArray | null;
-  while ((match = fnRegex.exec(source)) !== null) {
-    const jsdoc = (match[1] ?? "").trim();
-    const name = match[2];
-    const generics = match[3] ?? "";
-    const params = match[4].replace(/\s+/g, " ").trim();
-    const returnType = (match[5] ?? "unknown").trim();
+  while (i < source.length) {
+    i = skipWhitespaceAndComments(source, i, (doc) => {
+      pendingJsDoc = doc;
+    });
+    if (i >= source.length) break;
 
-    const paramNames = params
-      .split(",")
-      .map((p) => p.trim().split(/[?:=]/)[0]?.trim() ?? "")
-      .filter(Boolean);
+    const ch = source[i];
+    if (ch === "'" || ch === '"' || ch === "`") {
+      pendingJsDoc = "";
+      i = skipStringOrTemplate(source, i);
+      continue;
+    }
+    if (ch === "{") {
+      pendingJsDoc = "";
+      i = skipBalancedBlock(source, i, "{", "}");
+      continue;
+    }
+    if (ch === "(") {
+      pendingJsDoc = "";
+      i = skipBalancedBlock(source, i, "(", ")");
+      continue;
+    }
+    if (ch === "[") {
+      pendingJsDoc = "";
+      i = skipBalancedBlock(source, i, "[", "]");
+      continue;
+    }
 
-    const decl = `export declare function ${name}${generics}(${params}): ${returnType};`;
-    symbols.push({ name, kind: "function", signature: decl, jsdoc, paramNames });
-    if (jsdoc) lines.push(jsdoc);
-    lines.push(decl);
-    lines.push("");
-  }
+    const tok = readIdentifier(source, i);
+    if (!tok) {
+      pendingJsDoc = "";
+      i++;
+      continue;
+    }
 
-  // Also preserve exported type/interface contracts
-  const typeRegex = /(\/\*\*[\s\S]*?\*\/\s*)?(export\s+(?:type|interface)\s+[A-Za-z_$][A-Za-z0-9_$]*(?:<[^>]+>)?(?:\s*=\s*[^;]+;|\s*\{[\s\S]*?\}))/g;
-  while ((match = typeRegex.exec(source)) !== null) {
-    const jsdoc = (match[1] ?? "").trim();
-    const decl = match[2].trim();
-    const nameMatch = /export\s+(?:type|interface)\s+([A-Za-z_$][A-Za-z0-9_$]*)/.exec(decl);
-    const name = nameMatch?.[1] ?? "ExportedType";
-    symbols.push({ name, kind: "type", signature: decl, jsdoc, paramNames: [] });
-    if (jsdoc) lines.push(jsdoc);
-    lines.push(decl);
-    lines.push("");
+    if (tok.value !== "export") {
+      pendingJsDoc = "";
+      i = tok.end;
+      continue;
+    }
+
+    const attachedDoc = pendingJsDoc;
+    pendingJsDoc = "";
+
+    let cursor = skipWhitespaceAndComments(source, tok.end);
+    let nextTok = readIdentifier(source, cursor);
+    if (!nextTok) {
+      i = cursor;
+      continue;
+    }
+
+    if (nextTok.value === "async") {
+      cursor = skipWhitespaceAndComments(source, nextTok.end);
+      nextTok = readIdentifier(source, cursor);
+      if (!nextTok) {
+        i = cursor;
+        continue;
+      }
+    }
+
+    if (nextTok.value === "function") {
+      cursor = skipWhitespaceAndComments(source, nextTok.end);
+      const nameTok = readIdentifier(source, cursor);
+      if (!nameTok) {
+        i = cursor;
+        continue;
+      }
+      cursor = skipWhitespaceAndComments(source, nameTok.end);
+      let generics = "";
+      if (source[cursor] === "<") {
+        const genEnd = skipBalancedBlock(source, cursor, "<", ">");
+        generics = source.slice(cursor, genEnd);
+        cursor = skipWhitespaceAndComments(source, genEnd);
+      }
+      if (source[cursor] !== "(") {
+        i = cursor;
+        continue;
+      }
+      const paramsEnd = skipBalancedBlock(source, cursor, "(", ")");
+      const paramsRaw = source.slice(cursor + 1, paramsEnd - 1).replace(/\s+/g, " ").trim();
+      cursor = skipWhitespaceAndComments(source, paramsEnd);
+
+      let returnType = "unknown";
+      if (source[cursor] === ":") {
+        const retStart = cursor + 1;
+        let scan = retStart;
+        let depth = 0;
+        while (scan < source.length) {
+          const c = source[scan];
+          if (c === "/" && (source[scan + 1] === "/" || source[scan + 1] === "*")) {
+            scan = skipComment(source, scan);
+            continue;
+          }
+          if (c === "'" || c === '"' || c === "`") {
+            scan = skipStringOrTemplate(source, scan);
+            continue;
+          }
+          if (c === "(" || c === "<" || c === "[") depth++;
+          else if (c === ")" || c === ">" || c === "]") depth = Math.max(0, depth - 1);
+          else if (c === "{" && depth === 0) {
+            // Distinguish return-type object literal from function body by checking if preceded by `:`/`=>` or ends before `{`
+            // Find the function body `{` at depth 0
+            break;
+          } else if (c === ";" && depth === 0) {
+            break;
+          }
+          scan++;
+        }
+        returnType = source.slice(retStart, scan).replace(/\s+/g, " ").trim() || "unknown";
+        cursor = scan;
+      }
+
+      // Skip straight past the entire function implementation body so zero body tokens ever enter dtsText!
+      cursor = skipWhitespaceAndComments(source, cursor);
+      if (source[cursor] === "{") {
+        i = skipBalancedBlock(source, cursor, "{", "}");
+      } else if (source[cursor] === ";") {
+        i = cursor + 1;
+      } else {
+        i = cursor;
+      }
+
+      const decl = `export declare function ${nameTok.value}${generics}(${paramsRaw}): ${returnType};`;
+      symbols.push({
+        name: nameTok.value,
+        kind: "function",
+        signature: decl,
+        jsdoc: attachedDoc,
+        paramNames: extractParamNamesFromList(paramsRaw),
+      });
+      if (attachedDoc) lines.push(attachedDoc);
+      lines.push(decl);
+      lines.push("");
+      continue;
+    }
+
+    if (nextTok.value === "interface") {
+      const declStart = tok.end - "export".length;
+      cursor = skipWhitespaceAndComments(source, nextTok.end);
+      const nameTok = readIdentifier(source, cursor);
+      if (!nameTok) {
+        i = cursor;
+        continue;
+      }
+      // Scan forward to the opening `{` of the interface body
+      let scan = nameTok.end;
+      while (scan < source.length && source[scan] !== "{") {
+        if (source[scan] === "/" && (source[scan + 1] === "/" || source[scan + 1] === "*")) {
+          scan = skipComment(source, scan);
+          continue;
+        }
+        scan++;
+      }
+      const bodyEnd = skipBalancedBlock(source, scan, "{", "}");
+      const decl = source.slice(declStart, bodyEnd).trim();
+      symbols.push({
+        name: nameTok.value,
+        kind: "type",
+        signature: decl,
+        jsdoc: attachedDoc,
+        paramNames: [],
+      });
+      if (attachedDoc) lines.push(attachedDoc);
+      lines.push(decl);
+      lines.push("");
+      i = bodyEnd;
+      continue;
+    }
+
+    if (nextTok.value === "type") {
+      const declStart = tok.end - "export".length;
+      cursor = skipWhitespaceAndComments(source, nextTok.end);
+      const nameTok = readIdentifier(source, cursor);
+      if (!nameTok) {
+        i = cursor;
+        continue;
+      }
+      let scan = nameTok.end;
+      let depth = 0;
+      while (scan < source.length) {
+        const c = source[scan];
+        if (c === "/" && (source[scan + 1] === "/" || source[scan + 1] === "*")) {
+          scan = skipComment(source, scan);
+          continue;
+        }
+        if (c === "'" || c === '"' || c === "`") {
+          scan = skipStringOrTemplate(source, scan);
+          continue;
+        }
+        if (c === "{" || c === "(" || c === "[" || c === "<") depth++;
+        else if (c === "}" || c === ")" || c === "]" || c === ">") depth = Math.max(0, depth - 1);
+        else if (c === ";" && depth === 0) {
+          scan++;
+          break;
+        }
+        scan++;
+      }
+      const decl = source.slice(declStart, scan).trim();
+      symbols.push({
+        name: nameTok.value,
+        kind: "type",
+        signature: decl,
+        jsdoc: attachedDoc,
+        paramNames: [],
+      });
+      if (attachedDoc) lines.push(attachedDoc);
+      lines.push(decl);
+      lines.push("");
+      i = scan;
+      continue;
+    }
+
+    i = nextTok.end;
   }
 
   return {

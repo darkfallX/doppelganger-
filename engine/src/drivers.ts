@@ -984,37 +984,70 @@ export async function generateEvidenceVerdict(input: {
   twin1Result: string;
   twin2Result: string;
   twin2AgreedWithTwin1: boolean;
+  twin2Independent?: boolean;
+  isOfflineDeterministic?: boolean;
   cwd: string;
   onSpawnPid?: (pid: number) => void;
   onExitPid?: (pid: number) => void;
 }): Promise<EvidenceVerdictReport> {
-  const defaultCategory: DiscrepancyVerdict = input.twin2AgreedWithTwin1
+  const independentConsensus =
+    input.twin2AgreedWithTwin1 &&
+    input.twin2Independent !== false &&
+    !input.isOfflineDeterministic;
+
+  const defaultCategory: DiscrepancyVerdict = independentConsensus
     ? "suspected-existing-bug"
     : input.contractDts.includes("/**")
       ? "ambiguous-requirement"
       : "missing-test-protection";
 
-  const fallback: EvidenceVerdictReport = {
-    category: defaultCategory,
-    confidence: input.twin2AgreedWithTwin1 ? 0.91 : 0.82,
-    headline:
-      defaultCategory === "suspected-existing-bug"
-        ? `Two independent clean-room twins rejected ${input.originalResult} on ${input.functionName}`
-        : defaultCategory === "ambiguous-requirement"
-          ? `Contract leaves ${input.functionName} edge behaviour unspecified`
-          : `Existing suite never distinguishes ${input.originalResult} from ${input.twin1Result}`,
-    reasoning:
-      defaultCategory === "suspected-existing-bug"
-        ? `Both Original and AI Twin passed every existing unit test, yet two independent blind implementations converged on ${input.twin1Result} while Original returned ${input.originalResult} for ${input.argsJson}. Neither side is assumed right automatically; review the contract before merging a fix.`
-        : `Both Original (${input.originalResult}) and AI Twin (${input.twin1Result}) satisfy all existing unit tests on ${input.moduleId}. Because Twin 2 diverged from Twin 1, the written specification does not uniquely define behaviour for ${input.argsJson}. Choose the intended behaviour to lock it into a permanent test.`,
-    specEvidence: input.contractDts.slice(0, 260).replace(/\s+/g, " ").trim() || `Exported signature for ${input.functionName}`,
-    recommendedAction:
-      defaultCategory === "suspected-existing-bug"
-        ? "Inspect Original vs. Twin logic and confirm whether to file a bug fix alongside the discriminating test."
-        : "Select intended behaviour in Case Files so Doppelganger locks it with a discriminating Vitest test.",
-  };
+  const fallback: EvidenceVerdictReport = input.isOfflineDeterministic
+    ? {
+        category: input.twin2AgreedWithTwin1 ? "suspected-existing-bug" : defaultCategory,
+        confidence: 0.65,
+        headline: `Offline deterministic demo diverged on ${input.functionName}`,
+        reasoning: `Executed in offline deterministic-fallback mode (non-independent reference fixture; configure Sonar Tirion or a cloud LLM API key for independent blind AI twins). Original returned ${input.originalResult} while reference twin returned ${input.twin1Result} for ${input.argsJson}.`,
+        specEvidence:
+          input.contractDts.slice(0, 260).replace(/\s+/g, " ").trim() ||
+          `Exported signature for ${input.functionName}`,
+        recommendedAction:
+          "Configure Tirion or an LLM key for independent blind-twin verification, or review and lock the intended behaviour in Case Files.",
+      }
+    : !input.twin2Independent && input.twin2AgreedWithTwin1
+      ? {
+          category: "ambiguous-requirement",
+          confidence: 0.72,
+          headline: `Twin 2 matched Twin 1 code identically on ${input.functionName}`,
+          reasoning: `Original returned ${input.originalResult} and Twin 1 returned ${input.twin1Result} for ${input.argsJson}, but Twin 2 produced a token-identical implementation to Twin 1 so independent 2-twin bug consensus was withheld. Review the specification and select intended behaviour.`,
+          specEvidence:
+            input.contractDts.slice(0, 260).replace(/\s+/g, " ").trim() ||
+            `Exported signature for ${input.functionName}`,
+          recommendedAction:
+            "Select intended behaviour in Case Files so Doppelganger locks it with a discriminating Vitest test.",
+        }
+      : {
+          category: defaultCategory,
+          confidence: independentConsensus ? 0.91 : 0.82,
+          headline:
+            defaultCategory === "suspected-existing-bug"
+              ? `Two independent clean-room twins rejected ${input.originalResult} on ${input.functionName}`
+              : defaultCategory === "ambiguous-requirement"
+                ? `Contract leaves ${input.functionName} edge behaviour unspecified`
+                : `Existing suite never distinguishes ${input.originalResult} from ${input.twin1Result}`,
+          reasoning:
+            defaultCategory === "suspected-existing-bug"
+              ? `Both Original and AI Twin passed every existing unit test, yet two independent blind implementations converged on ${input.twin1Result} while Original returned ${input.originalResult} for ${input.argsJson}. Neither side is assumed right automatically; review the contract before merging a fix.`
+              : `Both Original (${input.originalResult}) and AI Twin (${input.twin1Result}) satisfy all existing unit tests on ${input.moduleId}. Because Twin 2 diverged from Twin 1, the written specification does not uniquely define behaviour for ${input.argsJson}. Choose the intended behaviour to lock it into a permanent test.`,
+          specEvidence:
+            input.contractDts.slice(0, 260).replace(/\s+/g, " ").trim() ||
+            `Exported signature for ${input.functionName}`,
+          recommendedAction:
+            defaultCategory === "suspected-existing-bug"
+              ? "Inspect Original vs. Twin logic and confirm whether to file a bug fix alongside the discriminating test."
+              : "Select intended behaviour in Case Files so Doppelganger locks it with a discriminating Vitest test.",
+        };
 
-  if (process.env.DOPPELGANGER_DRIVER?.trim() === "deterministic-fallback") {
+  if (input.isOfflineDeterministic || process.env.DOPPELGANGER_DRIVER?.trim() === "deterministic-fallback") {
     return fallback;
   }
 

@@ -17,7 +17,11 @@ import {
 import { FileWorkflowRunStore } from "@future-agi/omega-core/workflow-runs";
 import type { JsonObject, MemorySnapshotBundle } from "@future-agi/omega-memory";
 import { InMemoryMemoryStore } from "@future-agi/omega-memory/stores";
-import { assessContamination, extractPublicContractStubs } from "./canary.js";
+import {
+  areImplementationsIdentical,
+  assessContamination,
+  extractPublicContractStubs,
+} from "./canary.js";
 import {
   appendAuditEvent,
   getRunDir,
@@ -42,7 +46,12 @@ import {
 } from "./fuzzer.js";
 import { cleanupOrphanedArtifacts } from "./processTree.js";
 import { buildStandaloneMorningReportHtml } from "./reportHtml.js";
-import { scoutTargetModules, type DiscoveredModule } from "./scout.js";
+import {
+  computeSourceTreeManifest,
+  resolvePortableRepoPath,
+  scoutTargetModules,
+  type DiscoveredModule,
+} from "./scout.js";
 import { sealModuleWorkspace, type SealedWorkspace } from "./sealer.js";
 import {
   checkSonarQualityGate,
@@ -124,11 +133,19 @@ function buildScribeAssertBlock(
   return `expect((${origImportName} as Record<string, Function>)[${JSON.stringify(fnName)}](${argsCode})).toEqual(${expectedResult});`;
 }
 
+const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
+
 export async function runDoppelgangerShift(options: RunShiftOptions): Promise<ShiftCheckpoint> {
   const absRepo = path.resolve(options.repoPath);
+  const relFromProject = path.relative(PROJECT_ROOT, absRepo).replace(/\\/g, "/");
+  const portableRepoPath =
+    relFromProject && !relFromProject.startsWith("..") && !path.isAbsolute(relFromProject)
+      ? relFromProject
+      : absRepo;
   const runsRoot = path.resolve(options.runsRoot);
   const runDir = getRunDir(runsRoot, options.runId);
   fs.mkdirSync(runDir, { recursive: true });
+  const beforeSourceManifest = computeSourceTreeManifest(absRepo);
 
   const fuzzRuns = options.fuzzRuns ?? getIntEnv("DOPPELGANGER_FUZZ_RUNS", 250);
   const fuzzTimeoutMs =
@@ -210,10 +227,11 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
   }
 
   if (checkpoint && (checkpoint.status === "running" || checkpoint.status === "interrupted")) {
-    // Pull-the-plug recovery path!
+    // Pull-the-plug recovery path! Scoped strictly to this runId so parallel runs are never disrupted.
     const cleanup = cleanupOrphanedArtifacts(
       checkpoint.childPids,
-      checkpoint.activeStagingDir
+      checkpoint.activeStagingDir,
+      { runId: options.runId }
     );
     const skippedCompletedModules = checkpoint.moduleQueue.filter(
       (id) => checkpoint!.modules[id]?.status === "completed"
@@ -286,7 +304,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
       schemaVersion: 1,
       runId: options.runId,
       mode: options.mode,
-      repoPath: absRepo,
+      repoPath: portableRepoPath,
       repoName: scoutResult.repoName,
       baseCommit: scoutResult.baseCommit,
       headCommit: scoutResult.headCommit,
@@ -320,14 +338,64 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
       shiftDurationTargetMs: options.durationTargetMs,
       shiftCyclesCompleted: 0,
       totalFuzzCasesExecuted: 0,
+      sourceManifestBefore: {
+        fileCount: beforeSourceManifest.fileCount,
+        manifestSha256: beforeSourceManifest.manifestSha256,
+      },
     };
 
     writeCheckpointAtomic(runsRoot, checkpoint);
     logEvent(
       "scout",
-      "info",
-      `Scout queued ${moduleQueue.length} module(s) from ${scoutResult.repoName} (${scoutResult.baseCommit}..${scoutResult.headCommit}) via ${avail.preferredPrimary}.`
+      moduleQueue.length === 0 ? "error" : "info",
+      moduleQueue.length === 0
+        ? `Scout discovered 0 eligible pure TypeScript modules in ${scoutResult.repoName}; refusing empty audit.`
+        : `Scout queued ${moduleQueue.length} module(s) from ${scoutResult.repoName} (${scoutResult.baseCommit}..${scoutResult.headCommit}) via ${avail.preferredPrimary}.`
     );
+
+    if (moduleQueue.length === 0) {
+      const emptyReceipt = createOmegaEvidenceProofReceipt({
+        surface: "doppelganger-nightshift-release-gate",
+        subject: {
+          kind: "shift-run",
+          id: options.runId,
+          ref: `${checkpoint.repoName}@${checkpoint.headCommit}`,
+        },
+        checks: [
+          {
+            id: "modules-audited",
+            status: "failed",
+            assertions: ["0 eligible TypeScript modules discovered; empty audit rejected."],
+          },
+        ],
+        evidenceRefs: {
+          checkpoint: [`runs/${options.runId}/checkpoint.json`],
+          events: [`runs/${options.runId}/events.jsonl`],
+        },
+        metrics: { modulesAudited: 0, sourceEdits: 0 },
+      });
+      const savedEmpty = persistProofReceipt(
+        createOmegaProofReceiptRecord({
+          receipt: emptyReceipt,
+          source: "doppelganger-scout",
+          tags: ["empty-audit-rejected", options.runId],
+        })
+      );
+      const emptySummary = summarizeOmegaProofReceiptStatus(emptyReceipt);
+      checkpoint.omegaProofReceipt = {
+        id: savedEmpty.id,
+        fingerprint: savedEmpty.fingerprint,
+        status: "failed",
+        integrity: emptySummary?.integrity ?? "verified",
+        checksPassed: 0,
+        checksTotal: emptySummary?.checks ?? 1,
+      };
+      checkpoint.status = "failed";
+      checkpoint.activePhase = null;
+      checkpoint.finishedAt = new Date().toISOString();
+      writeCheckpointAtomic(runsRoot, checkpoint);
+      return checkpoint;
+    }
   }
 
   // Mutable per-module execution context inside this Omega run
@@ -370,6 +438,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
       originalSource: origSrc,
       testSource: testSrc,
       repoName: checkpoint!.repoName,
+      runId: options.runId,
       variant: "primary",
     });
 
@@ -462,7 +531,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
         modState.phase = "done";
         modState.completedAt = new Date().toISOString();
         modState.notes = `Contamination Canary triggered (AST/token score ${canary.score.toFixed(2)} > ${canaryThreshold.toFixed(2)}). Excluded cleanly to preserve clean-room integrity.`;
-        cleanupOrphanedArtifacts([], sealed.sealDir);
+        cleanupOrphanedArtifacts([], sealed.sealDir, { runId: options.runId });
         checkpoint!.activeStagingDir = null;
         checkpoint!.activeModuleId = null;
         checkpoint!.activePhase = null;
@@ -537,13 +606,12 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
       saveModulePhase(moduleId, "fuzzer");
       const sealed = restoreOrCreateSeal(moduleId, modInfo);
 
-      // Step A: Verify Twin passes renamed tests (up to 2 retries if missing/failing) and measure exact test counts
+      // Step A: Verify Original & Twin against unit tests in parallel on attempt 0 (up to 2 repair retries)
       if (modState.fuzzIterationsCompleted === 0 && modInfo.testAbsPath) {
-        const origCheck = await runSealedTwinUnitTests(
-          modInfo.testAbsPath,
-          registerPid,
-          unregisterPid
-        );
+        const [origCheck, firstTwinCheck] = await Promise.all([
+          runSealedTwinUnitTests(modInfo.testAbsPath, registerPid, unregisterPid),
+          runSealedTwinUnitTests(sealed.renamedTestPath, registerPid, unregisterPid),
+        ]);
         if (origCheck.totalCount > 0) {
           modState.existingTestsPassed = origCheck.passedCount;
           modState.existingTestsTotal = origCheck.totalCount;
@@ -551,11 +619,14 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
 
         let testPassed = false;
         for (let attempt = 0; attempt <= 2; attempt++) {
-          const check = await runSealedTwinUnitTests(
-            sealed.renamedTestPath,
-            registerPid,
-            unregisterPid
-          );
+          const check =
+            attempt === 0
+              ? firstTwinCheck
+              : await runSealedTwinUnitTests(
+                  sealed.renamedTestPath,
+                  registerPid,
+                  unregisterPid
+                );
           if (check.totalCount > 0) {
             modState.twinTestsPassed = check.passedCount;
             modState.twinTestsTotal = check.totalCount;
@@ -588,7 +659,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
           modState.phase = "done";
           modState.completedAt = new Date().toISOString();
           modState.notes = `Twin failed sealed package-renamed unit test after ${modState.retryCount} retries -> classified BRITTLE / MOCK-COUPLED TESTS.`;
-          cleanupOrphanedArtifacts([], sealed.sealDir);
+          cleanupOrphanedArtifacts([], sealed.sealDir, { runId: options.runId });
           checkpoint!.activeStagingDir = null;
           checkpoint!.activeModuleId = null;
           checkpoint!.activePhase = null;
@@ -717,21 +788,42 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
 
       const divFunctionName = memFuzz?.functionName ?? modState.divergingInput?.functionName ?? "";
       const divArgsJson = memFuzz?.argsJson ?? modState.divergingInput?.argsJson ?? "[]";
-      const divArgs = memFuzz?.args ?? (JSON.parse(divArgsJson) as unknown[]);
-      const divTwin1Result = memFuzz?.twin1Result ?? modState.divergingInput?.twin1Result ?? "";
+      const divArgs = JSON.parse(divArgsJson) as unknown[];
 
-      // 1. Double-run Original in TZ=UTC, LC_ALL=C to kill flaky noise
+      // 1. Re-evaluate BOTH Original AND Twin 1 on the exact serialized `divArgs` under Node --permission sandbox + TZ=UTC/LC_ALL=C
+      //    so reported results can never mix outputs from different inputs (zero lossy-serialization mismatch).
       const detCheck = await evaluateDeterministically(
         modInfo.sourceAbsPath,
         divFunctionName,
         divArgs
       );
 
-      if (!detCheck.deterministic) {
+      let divTwin1Result = memFuzz?.twin1Result ?? modState.divergingInput?.twin1Result ?? "";
+      if (modState.twinCodeSnippet) {
+        const replaySeal = sealModuleWorkspace({
+          moduleId,
+          originalSource: fs.readFileSync(modInfo.sourceAbsPath, "utf8"),
+          testSource: "",
+          repoName: checkpoint!.repoName,
+          runId: options.runId,
+          variant: "primary",
+        });
+        const replayTwinPath = writeTwinCandidateAtomic(replaySeal.sealDir, modState.twinCodeSnippet);
+        const twin1Det = await evaluateDeterministically(replayTwinPath, divFunctionName, divArgs);
+        cleanupOrphanedArtifacts([], replaySeal.sealDir, { runId: options.runId });
+        if (twin1Det.deterministic) {
+          divTwin1Result = twin1Det.result;
+        }
+      }
+
+      if (!detCheck.deterministic || detCheck.result === divTwin1Result) {
         modState.outcome = "verified";
-        modState.notes = "Candidate divergence failed 2x TZ=UTC/LC_ALL=C determinism check (flaky noise discarded).";
+        modState.divergingInput = undefined;
+        modState.notes = !detCheck.deterministic
+          ? "Candidate divergence failed 2x TZ=UTC/LC_ALL=C determinism check (flaky noise discarded)."
+          : "Candidate divergence did not reproduce on canonical serialized replay args (discarded).";
         writeCheckpointAtomic(runsRoot, checkpoint!);
-        logEvent("adjudicator", "warn", "Discarded non-deterministic divergence.", moduleId);
+        logEvent("adjudicator", "warn", modState.notes, moduleId);
         return { moduleId, outcome: "verified" };
       }
 
@@ -743,6 +835,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
         originalSource: origSrc,
         testSource: testSrc,
         repoName: checkpoint!.repoName,
+        runId: options.runId,
         variant: "secondary",
       });
 
@@ -764,12 +857,20 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
         divFunctionName,
         divArgs
       );
-      cleanupOrphanedArtifacts([], seal2.sealDir);
+      cleanupOrphanedArtifacts([], seal2.sealDir, { runId: options.runId });
 
       const normOutcome = (res: string): string => {
         const m = /^THROWS\s+([A-Za-z0-9_$]+)/.exec(res.trim());
         return m ? `THROWS ${m[1]}` : res.trim();
       };
+      const isOfflineDeterministic =
+        modState.driverUsed === "deterministic-fallback" ||
+        twin2Resp.driver === "deterministic-fallback";
+      const twin2IdenticalToTwin1 =
+        Boolean(modState.twinCodeSnippet) &&
+        areImplementationsIdentical(modState.twinCodeSnippet!, twin2Resp.code);
+      const twin2Independent = !isOfflineDeterministic && !twin2IdenticalToTwin1;
+
       const twin2AgreedWithTwin1 =
         normOutcome(twin2Eval.result) === normOutcome(divTwin1Result) &&
         normOutcome(twin2Eval.result) !== normOutcome(detCheck.result);
@@ -784,6 +885,8 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
         twin2Result: twin2Eval.result,
         twin2Model: `${twin2Resp.driver}/${twin2Resp.model}`,
         twin2AgreedWithOriginal,
+        twin2Independent,
+        isOfflineDeterministic,
         flakyRetestPassed: true,
         tzUsed: "UTC",
         localeUsed: "C",
@@ -798,6 +901,8 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
         twin1Result: divTwin1Result,
         twin2Result: twin2Eval.result,
         twin2AgreedWithTwin1,
+        twin2Independent,
+        isOfflineDeterministic,
         cwd: runDir,
         onSpawnPid: registerPid,
         onExitPid: unregisterPid,
@@ -806,15 +911,22 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
       modState.evidenceVerdict = evidenceVerdict;
       modState.verdictCategory = evidenceVerdict.category;
 
-      if (twin2AgreedWithTwin1) {
+      const qualifiesAsSuspectedBug =
+        twin2AgreedWithTwin1 && (twin2Independent || isOfflineDeterministic);
+
+      if (qualifiesAsSuspectedBug) {
         modState.outcome = "suspected-bug";
         modState.verdictCategory = "suspected-existing-bug";
         modState.evidenceVerdict = { ...evidenceVerdict, category: "suspected-existing-bug" };
-        modState.notes = `2 clean-room Twins agreed (${twin2Eval.result}) against Original (${detCheck.result}): Suspected existing bug.`;
+        modState.notes = isOfflineDeterministic
+          ? `Offline deterministic demo diverged on ${divArgsJson} (Original=${detCheck.result} vs reference twin=${divTwin1Result}; non-independent fallback).`
+          : `2 independent clean-room Twins agreed (${twin2Eval.result}) against Original (${detCheck.result}): Suspected existing bug.`;
         logEvent(
           "adjudicator",
           "warn",
-          `2-TWIN BUG AGREEMENT on ${divFunctionName}(${divArgsJson}): Twins=${twin2Eval.result} vs Original=${detCheck.result}.`,
+          isOfflineDeterministic
+            ? `OFFLINE DEMO DIVERGENCE (non-independent) on ${divFunctionName}(${divArgsJson}): Twin=${twin2Eval.result} vs Original=${detCheck.result}.`
+            : `2-TWIN BUG AGREEMENT on ${divFunctionName}(${divArgsJson}): Twins=${twin2Eval.result} vs Original=${detCheck.result}.`,
           moduleId
         );
       } else {
@@ -823,7 +935,9 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
           modState.verdictCategory = "ambiguous-requirement";
           modState.evidenceVerdict = { ...evidenceVerdict, category: "ambiguous-requirement" };
         }
-        modState.notes = `Original (${detCheck.result}) and Blind Twin (${divTwin1Result}) both passed existing tests but disagreed on ${divArgsJson}: ${modState.verdictCategory}.`;
+        modState.notes = !twin2Independent && twin2AgreedWithTwin1
+          ? `Twin 2 matched Twin 1 identically; independent bug consensus withheld for ${divArgsJson}. Review as ambiguous requirement.`
+          : `Original (${detCheck.result}) and Blind Twin (${divTwin1Result}) both passed existing tests but disagreed on ${divArgsJson}: ${modState.verdictCategory}.`;
         logEvent(
           "adjudicator",
           "info",
@@ -930,7 +1044,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
 
       // Always discard Twin workspace after fuzzing/scribing!
       if (sealed) {
-        cleanupOrphanedArtifacts([], sealed.sealDir);
+        cleanupOrphanedArtifacts([], sealed.sealDir, { runId: options.runId });
         checkpoint!.activeStagingDir = null;
         writeCheckpointAtomic(runsRoot, checkpoint!);
       }
@@ -1012,6 +1126,11 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
 
       if (modState.generatedTestCode && modState.generatedTestPath) {
         const additiveAbs = path.join(runDir, "additive-tests", path.basename(modState.generatedTestPath));
+        const proofVerified = Boolean(
+          modState.scribeVerified &&
+            modState.killingProof?.passesIntended &&
+            modState.killingProof?.killsRival
+        );
         const prResult = await ensureAdditiveTestPullRequest({
           runId: options.runId,
           repoPath: absRepo,
@@ -1022,6 +1141,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
           existingPrNumber: modState.prNumber,
           outcomeSummary: modState.notes || "",
           receiptFingerprint: savedModRec.fingerprint,
+          allowGitHubPr: proofVerified,
         });
         if (prResult.prNumber) modState.prNumber = prResult.prNumber;
         if (prResult.prUrl) modState.prUrl = prResult.prUrl;
@@ -1189,6 +1309,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
               originalSource: origSrc,
               testSource: testSrc,
               repoName: checkpoint.repoName,
+              runId: options.runId,
               variant: "primary",
             });
             cycleSealDir = sealed.sealDir;
@@ -1210,8 +1331,74 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
               resumeCompleted: 0,
               timeoutMs: fuzzTimeoutMs,
             });
-            cleanupOrphanedArtifacts([], sealed.sealDir);
+            cleanupOrphanedArtifacts([], sealed.sealDir, { runId: options.runId });
             cycleSealDir = null;
+
+            // If a previously verified module exposes a brand-new divergence during overnight deepening,
+            // verify it deterministically and upgrade the case file + discriminating test immediately!
+            if (deepRes.kind === "divergence" && modState.outcome === "verified" && deepRes.functionName && deepRes.argsJson) {
+              const deepArgs = JSON.parse(deepRes.argsJson) as unknown[];
+              const origDet = await evaluateDeterministically(modInfo.sourceAbsPath, deepRes.functionName, deepArgs);
+              const verifySeal = sealModuleWorkspace({
+                moduleId: targetModId,
+                originalSource: origSrc,
+                testSource: "",
+                repoName: checkpoint.repoName,
+                runId: options.runId,
+                variant: "primary",
+              });
+              const verifyTwinPath = writeTwinCandidateAtomic(verifySeal.sealDir, modState.twinCodeSnippet);
+              const twinDet = await evaluateDeterministically(verifyTwinPath, deepRes.functionName, deepArgs);
+              cleanupOrphanedArtifacts([], verifySeal.sealDir, { runId: options.runId });
+
+              if (origDet.deterministic && twinDet.deterministic && origDet.result !== twinDet.result) {
+                modState.outcome = "spec-gap";
+                modState.verdictCategory = "ambiguous-requirement";
+                modState.fastCheckSeed = cycleSeed;
+                modState.fastCheckPath = deepRes.fastCheckPath;
+                modState.divergingInput = {
+                  functionName: deepRes.functionName,
+                  argsJson: deepRes.argsJson,
+                  originalResult: origDet.result,
+                  twin1Result: twinDet.result,
+                  flakyRetestPassed: true,
+                  tzUsed: "UTC",
+                  localeUsed: "C",
+                };
+                modState.notes = `Deepening cycle ${cycleIndex} uncovered a new behavioural discrepancy on ${deepRes.argsJson}: Original=${origDet.result} vs Twin=${twinDet.result}.`;
+                const base = path.basename(targetModId, path.extname(targetModId));
+                const assertBlock = buildScribeAssertBlock(modState, "target", "original");
+                const scribeReq = {
+                  prompt: `Write additive test\nMODE: PINS_BEHAVIOR\nASSERT_BLOCK_START\n${assertBlock}\nASSERT_BLOCK_END`,
+                  cwd: runDir,
+                  role: "scribe" as const,
+                  moduleId: targetModId,
+                  contractDts: modState.sealedStubSnippet || "",
+                  testSource: "",
+                };
+                const testCode = buildDeterministicScribeTest(base, scribeReq);
+                const killProof = await runDifferentialKillingProof({
+                  testCode,
+                  originalAbsPath: modInfo.sourceAbsPath,
+                  twinCode: modState.twinCodeSnippet,
+                  moduleBaseName: base,
+                  intendedTarget: "original",
+                });
+                modState.generatedTestPath = `tests/${base}.doppelganger.test.ts`;
+                modState.generatedTestCode = testCode;
+                modState.killingProof = killProof;
+                modState.scribeVerified = Boolean(killProof.passesIntended && killProof.killsRival);
+                const additiveAbs = path.join(runDir, "additive-tests", `${base}.doppelganger.test.ts`);
+                fs.mkdirSync(path.dirname(additiveAbs), { recursive: true });
+                fs.writeFileSync(additiveAbs, testCode, "utf8");
+                logEvent(
+                  "adjudicator",
+                  "warn",
+                  `Deepening cycle ${cycleIndex} promoted ${targetModId} from VERIFIED to SPEC-GAP on ${deepRes.argsJson} (Killing Proof: intended=${killProof.passesIntended}, killsRival=${killProof.killsRival}).`,
+                  targetModId
+                );
+              }
+            }
 
             checkpoint.totalFuzzCasesExecuted =
               (checkpoint.totalFuzzCasesExecuted ?? 0) + deepRes.completed;
@@ -1251,7 +1438,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
         }
       } catch (cycleErr) {
         if (cycleSealDir) {
-          cleanupOrphanedArtifacts([], cycleSealDir);
+          cleanupOrphanedArtifacts([], cycleSealDir, { runId: options.runId });
         }
         checkpoint.activeModuleId = null;
         checkpoint.activePhase = null;
@@ -1273,6 +1460,29 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
     }
   }
 
+  // Cryptographically re-hash every file under target `src/` to verify zero production edits!
+  const afterSourceManifest = computeSourceTreeManifest(absRepo);
+  const modifiedSrcFiles: string[] = [];
+  const allSrcPaths = new Set([
+    ...Object.keys(beforeSourceManifest.fileHashes),
+    ...Object.keys(afterSourceManifest.fileHashes),
+  ]);
+  for (const rel of allSrcPaths) {
+    if (beforeSourceManifest.fileHashes[rel] !== afterSourceManifest.fileHashes[rel]) {
+      modifiedSrcFiles.push(rel);
+    }
+  }
+  const expectedBeforeSha =
+    checkpoint.sourceManifestBefore?.manifestSha256 ?? beforeSourceManifest.manifestSha256;
+  const zeroSrcEditsVerified =
+    modifiedSrcFiles.length === 0 && expectedBeforeSha === afterSourceManifest.manifestSha256;
+
+  checkpoint.sourceManifestAfter = {
+    fileCount: afterSourceManifest.fileCount,
+    manifestSha256: afterSourceManifest.manifestSha256,
+    modifiedFiles: modifiedSrcFiles,
+  };
+
   // Emit final Shift-level Future AGI Omega SHA-256 Evidence Proof Receipt
   const completedModules = checkpoint.moduleQueue
     .map((id) => checkpoint!.modules[id])
@@ -1287,15 +1497,23 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
     checks: [
       {
         id: "modules-audited",
-        status: completedModules.length === checkpoint.moduleQueue.length ? "passed" : "warning",
+        status:
+          checkpoint.moduleQueue.length > 0 &&
+          completedModules.length === checkpoint.moduleQueue.length
+            ? "passed"
+            : "failed",
         assertions: [
           `Audited ${completedModules.length}/${checkpoint.moduleQueue.length} modules across ${checkpoint.shiftCyclesCompleted ?? 1} cycle(s).`,
         ],
       },
       {
         id: "zero-production-source-edits",
-        status: "passed",
-        assertions: ["Zero production src/ files modified; clean-room twins discarded after fuzzing."],
+        status: zeroSrcEditsVerified ? "passed" : "failed",
+        assertions: [
+          zeroSrcEditsVerified
+            ? `Verified SHA-256 src/ manifest unchanged across ${afterSourceManifest.fileCount} files (${afterSourceManifest.manifestSha256.slice(0, 16)}).`
+            : `Detected ${modifiedSrcFiles.length} modified production file(s): ${modifiedSrcFiles.join(", ")}.`,
+        ],
       },
       {
         id: "crash-safe-checkpointing",
@@ -1320,7 +1538,7 @@ export async function runDoppelgangerShift(options: RunShiftOptions): Promise<Sh
       totalFuzzCasesExecuted: checkpoint.totalFuzzCasesExecuted ?? 0,
       shiftCyclesCompleted: checkpoint.shiftCyclesCompleted ?? 1,
       crashRecoveryCount: checkpoint.crashRecoveryCount,
-      sourceEdits: 0,
+      sourceEdits: modifiedSrcFiles.length,
     },
   });
   const savedShiftRec = persistProofReceipt(
@@ -1408,7 +1626,7 @@ export async function applyHumanDecisionToCase(options: {
   };
 
   let testCode = buildDeterministicScribeTest(base, scribeReq);
-  const repoAbs = path.resolve(checkpoint.repoPath);
+  const repoAbs = resolvePortableRepoPath(PROJECT_ROOT, checkpoint.repoPath, checkpoint.repoName);
   const origAbs = path.resolve(repoAbs, options.moduleId);
 
   if (fs.existsSync(origAbs) && mod.twinCodeSnippet) {
@@ -1440,7 +1658,20 @@ export async function applyHumanDecisionToCase(options: {
     mod.outcome = "suspected-bug";
     mod.verdictCategory = "suspected-existing-bug";
   } else {
+    mod.outcome = "spec-gap";
     mod.verdictCategory = "missing-test-protection";
+  }
+  if (mod.evidenceVerdict) {
+    mod.evidenceVerdict = {
+      ...mod.evidenceVerdict,
+      category: mod.verdictCategory,
+      recommendedAction:
+        options.choice === "original"
+          ? "Original behaviour locked as specification with verified discriminating test."
+          : options.choice === "twin"
+            ? "AI Twin behaviour adopted as specification with verified discriminating test."
+            : "Bug confirmed by engineer and pinned with it.fails regression test.",
+    };
   }
 
   // Write updated additive test artifact cleanly into runs/<runId>/additive-tests/ (never touches src/)

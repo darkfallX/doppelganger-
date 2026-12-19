@@ -14,6 +14,7 @@ function parseArgs(argv: string[]): {
   runId: string;
   sinceCommit?: string;
   resume: boolean;
+  fuzzRuns?: number;
   durationTargetMs?: number;
   pollIntervalMs?: number;
 } {
@@ -29,6 +30,7 @@ function parseArgs(argv: string[]): {
   let runId = "";
   let sinceCommit: string | undefined;
   let resume = false;
+  let fuzzRuns: number | undefined;
   let durationTargetMs: number | undefined;
   let pollIntervalMs: number | undefined;
 
@@ -45,6 +47,9 @@ function parseArgs(argv: string[]): {
       sinceCommit = arg.slice(8);
     } else if (arg === "--resume") {
       resume = true;
+    } else if (arg.startsWith("--fuzz-runs=")) {
+      const n = Number.parseInt(arg.slice(12), 10);
+      if (Number.isFinite(n) && n > 0) fuzzRuns = n;
     } else if (arg.startsWith("--duration-hours=")) {
       const hours = Number.parseFloat(arg.slice(17));
       if (Number.isFinite(hours) && hours > 0) {
@@ -70,8 +75,19 @@ function parseArgs(argv: string[]): {
 
   if (!runId) {
     if (resume) {
-      const existing = listRuns(runsRoot).find((r) => !r.checkpoint.isSampleFixture);
-      if (existing) runId = existing.runId;
+      const resumable = listRuns(runsRoot).find(
+        (r) =>
+          !r.checkpoint.isSampleFixture &&
+          (r.checkpoint.status === "running" || r.checkpoint.status === "interrupted")
+      );
+      if (resumable) {
+        runId = resumable.runId;
+      } else {
+        console.log(
+          "[Doppelganger] No interrupted or in-progress run found to resume. Pass --run-id=<id> or start a fresh audit with `npm run shift:full`."
+        );
+        process.exit(0);
+      }
     }
     if (!runId) {
       runId = `shift-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
@@ -87,7 +103,7 @@ function parseArgs(argv: string[]): {
     }
   }
 
-  return { mode, repoPath, runsRoot, runId, sinceCommit, resume, durationTargetMs, pollIntervalMs };
+  return { mode, repoPath, runsRoot, runId, sinceCommit, resume, fuzzRuns, durationTargetMs, pollIntervalMs };
 }
 
 async function main(): Promise<void> {
@@ -105,6 +121,7 @@ async function main(): Promise<void> {
     runsRoot: opts.runsRoot,
     runId: opts.runId,
     sinceCommit: opts.sinceCommit,
+    fuzzRuns: opts.fuzzRuns,
     durationTargetMs: opts.durationTargetMs,
     pollIntervalMs: opts.pollIntervalMs,
     onLog: (line) => console.log(line),

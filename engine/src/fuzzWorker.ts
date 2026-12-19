@@ -345,9 +345,28 @@ async function runWorker(): Promise<void> {
 
     if (details?.failed) {
       const rawArgs = (details.counterexample?.[0] ?? []) as unknown[];
-      const actualArgs = paramDecls.length === 0 ? [] : rawArgs;
-      const origOutcome = invokeSafe(origFn as (...a: unknown[]) => unknown, actualArgs);
-      const twinOutcome = invokeSafe(twinFn as (...a: unknown[]) => unknown, actualArgs);
+      const trimmedArgs = paramDecls.length === 0 ? [] : [...rawArgs];
+      // Trim trailing `undefined` optional args so JSON serialization never silently mutates `undefined` into `null`
+      while (trimmedArgs.length > 0 && trimmedArgs[trimmedArgs.length - 1] === undefined) {
+        trimmedArgs.pop();
+      }
+      // Verify exact JSON-roundtripped args preserve the divergence so every saved counterexample is 100% reproducible
+      const canonicalJson = JSON.stringify(trimmedArgs);
+      const replayArgs = JSON.parse(canonicalJson) as unknown[];
+      const origReplay = invokeSafe(origFn as (...a: unknown[]) => unknown, replayArgs);
+      const twinReplay = invokeSafe(twinFn as (...a: unknown[]) => unknown, replayArgs);
+
+      const replayDiverges =
+        (origReplay.ok || twinReplay.ok) &&
+        (origReplay.ok !== twinReplay.ok || origReplay.serialized !== twinReplay.serialized);
+
+      const finalArgs = replayDiverges ? replayArgs : trimmedArgs;
+      const finalOrig = replayDiverges
+        ? origReplay
+        : invokeSafe(origFn as (...a: unknown[]) => unknown, trimmedArgs);
+      const finalTwin = replayDiverges
+        ? twinReplay
+        : invokeSafe(twinFn as (...a: unknown[]) => unknown, trimmedArgs);
 
       parentPort?.postMessage({
         type: "divergence",
@@ -355,10 +374,10 @@ async function runWorker(): Promise<void> {
         fastCheckSeed: details.seed,
         fastCheckPath: details.counterexamplePath ?? String(totalExecuted),
         functionName: sym.name,
-        args: actualArgs,
-        argsJson: JSON.stringify(actualArgs),
-        originalResult: origOutcome.serialized,
-        twin1Result: twinOutcome.serialized,
+        args: finalArgs,
+        argsJson: JSON.stringify(finalArgs),
+        originalResult: finalOrig.serialized,
+        twin1Result: finalTwin.serialized,
       });
       return;
     }

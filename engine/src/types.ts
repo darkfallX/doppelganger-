@@ -36,6 +36,8 @@ export interface DivergingInputEvidence {
   twin2Result?: string;
   twin2Model?: string;
   twin2AgreedWithOriginal?: boolean;
+  twin2Independent?: boolean;
+  isOfflineDeterministic?: boolean;
   flakyRetestPassed: boolean;
   tzUsed: string;
   localeUsed: string;
@@ -180,6 +182,15 @@ export interface ShiftCheckpoint {
   shiftDurationTargetMs?: number;
   shiftCyclesCompleted?: number;
   totalFuzzCasesExecuted?: number;
+  sourceManifestBefore?: {
+    fileCount: number;
+    manifestSha256: string;
+  };
+  sourceManifestAfter?: {
+    fileCount: number;
+    manifestSha256: string;
+    modifiedFiles: string[];
+  };
   isSampleFixture?: boolean;
 }
 
@@ -257,14 +268,17 @@ export function computeHeadlineSummary(checkpoint: ShiftCheckpoint): HeadlineSum
 
     if (mod.killingProof?.passesIntended && mod.killingProof?.killsRival) {
       discriminatingTestsVerified++;
-    } else if (mod.scribeVerified) {
-      discriminatingTestsVerified++;
     }
 
     if (mod.verdictCategory === "missing-test-protection") missingProtectionCount++;
     if (mod.verdictCategory === "ambiguous-requirement") {
       ambiguousCount++;
       if (!mod.humanDecision) humanDecisionsPending++;
+    } else if (
+      (mod.verdictCategory === "suspected-existing-bug" || mod.outcome === "suspected-bug") &&
+      !mod.humanDecision
+    ) {
+      humanDecisionsPending++;
     }
 
     switch (mod.outcome) {
@@ -273,7 +287,10 @@ export function computeHeadlineSummary(checkpoint: ShiftCheckpoint): HeadlineSum
         break;
       case "spec-gap":
         specGapCount++;
-        if (!mod.verdictCategory) ambiguousCount++;
+        if (!mod.verdictCategory) {
+          ambiguousCount++;
+          if (!mod.humanDecision) humanDecisionsPending++;
+        }
         break;
       case "suspected-bug":
         suspectedBugCount++;
@@ -291,16 +308,16 @@ export function computeHeadlineSummary(checkpoint: ShiftCheckpoint): HeadlineSum
   }
 
   const totalAudited = mods.length;
-  const openDiscrepancies = mods.filter(
+  const resolvedTightCount = mods.filter(
     (m) =>
-      (m.outcome === "suspected-bug" || m.outcome === "spec-gap") &&
-      !m.humanDecision &&
-      !(m.killingProof?.passesIntended && m.killingProof?.killsRival)
+      m.outcome === "verified" ||
+      (Boolean(m.humanDecision) &&
+        Boolean(m.killingProof?.passesIntended && m.killingProof?.killsRival))
   ).length;
   const behaviouralTightnessPct =
     totalAudited > 0
-      ? Math.max(0, Math.min(100, Math.round(((totalAudited - openDiscrepancies) / totalAudited) * 100)))
-      : 100;
+      ? Math.max(0, Math.min(100, Math.round((resolvedTightCount / totalAudited) * 100)))
+      : 0;
 
   const scopeWord = checkpoint.mode === "nightly" ? "changed modules re-audited" : "modules baseline-audited";
   const headlineText = `Tonight: ${totalAudited} ${scopeWord} — ${verifiedCount} contracts verified, ${specGapCount} spec gaps pinned, ${suspectedBugCount} suspected bugs (2 Twins agreed!), ${contaminatedCount} contaminated (excluded), ${brittleCount} brittle/mock-coupled tests.`;

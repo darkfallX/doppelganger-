@@ -3,10 +3,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { assessContamination, extractPublicContractStubs } from "../src/canary.js";
+import {
+  areImplementationsIdentical,
+  assessContamination,
+  extractPublicContractStubs,
+} from "../src/canary.js";
 import { cleanupOrphanedArtifacts } from "../src/processTree.js";
-import { scoutTargetModules } from "../src/scout.js";
+import { resolvePortableRepoPath, scoutTargetModules } from "../src/scout.js";
 import { sealModuleWorkspace } from "../src/sealer.js";
+import { ensureAdditiveTestPullRequest } from "../src/sonar.js";
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
 const FIXTURE_REPO = path.resolve(PROJECT_ROOT, "fixtures/target-lib");
@@ -20,6 +25,142 @@ describe("Clean-Room Sealer, Canary & Scout", () => {
     expect(dtsText).not.toContain("value < end");
     expect(dtsText).not.toContain("matchField");
     expect(symbols.some((s) => s.name === "matchesCronUtc")).toBe(true);
+  });
+
+  it("never leaks function bodies when a documented function precedes a documented interface", () => {
+    const adversarialSource = `
+/**
+ * Computes a value using a private algorithm.
+ */
+export function computeSecret(n: number): number {
+  const SECRET_INTERNAL_FORMULA = 421337;
+  if (n < 0) {
+    return SECRET_INTERNAL_FORMULA * -1;
+  }
+  return n + SECRET_INTERNAL_FORMULA;
+}
+
+/**
+ * Public output container.
+ */
+export interface PublicRecord {
+  id: string;
+  score: number;
+}
+`;
+    const { dtsText, symbols } = extractPublicContractStubs(adversarialSource);
+    expect(dtsText).toContain("export declare function computeSecret(n: number): number;");
+    expect(dtsText).toContain("export interface PublicRecord");
+    expect(dtsText).not.toContain("SECRET_INTERNAL_FORMULA");
+    expect(dtsText).not.toContain("421337");
+    expect(symbols.map((s) => s.name)).toEqual(["computeSecret", "PublicRecord"]);
+  });
+
+  it("handles complex TS syntax in AST extractor, portable repo resolution, and PR proof gating", async () => {
+    const complexTs = `
+const TOP_LIST = [1, 2, 3];
+const TOP_STR = "ignore-me";
+
+/** Generic result type */
+export type GenericResult<T> = { ok: boolean; /* inline */ label: "v1" | \`v2\`; data: T[] };
+
+/** Async generic function with template literals and escaped strings */
+export async function fetchRecords<T>(ids: string[]): Promise<GenericResult<T> /* ret */ > {
+  const secret = \`SECRET_TEMPLATE_BODY \${ids.map((s) => s.replace(/\\"/g, "")).join(",")}\`;
+  return { ok: secret.length > 0, label: "v1", data: [] };
+}
+
+export interface ExtendedRecord /* note */ {
+  id: string;
+}
+
+export function ambientDecl(x: number): number;
+export const INTERNAL_FLAG = true;
+`;
+    const { dtsText, symbols } = extractPublicContractStubs(complexTs);
+    expect(dtsText).toContain("export type GenericResult<T>");
+    expect(dtsText).toContain("export declare function fetchRecords<T>(ids: string[])");
+    expect(dtsText).toContain("export interface ExtendedRecord");
+    expect(dtsText).toContain("export declare function ambientDecl(x: number): number;");
+    expect(dtsText).not.toContain("SECRET_TEMPLATE_BODY");
+    expect(dtsText).not.toContain("TOP_LIST");
+    expect(symbols.map((s) => s.name)).toContain("fetchRecords");
+
+    // Portable cross-OS repo path resolution
+    expect(
+      resolvePortableRepoPath(
+        PROJECT_ROOT,
+        "C:\\Users\\author\\doppelganger\\fixtures\\corekit-ts",
+        "corekit-ts"
+      )
+    ).toBe(path.resolve(PROJECT_ROOT, "fixtures/corekit-ts"));
+    expect(
+      resolvePortableRepoPath(
+        PROJECT_ROOT,
+        "/home/judge/other/fixtures/corekit-ts",
+        "corekit-ts"
+      )
+    ).toBe(path.resolve(PROJECT_ROOT, "fixtures/corekit-ts"));
+    expect(
+      resolvePortableRepoPath(PROJECT_ROOT, "C:\\nonexistent\\path", "strata-utils")
+    ).toBe(path.resolve(PROJECT_ROOT, "fixtures/target-lib"));
+
+    // PR gating refuses remote GitHub PR when allowGitHubPr is false
+    const tmpStage = fs.mkdtempSync(path.join(os.tmpdir(), "doppelganger-pr-gate-"));
+    try {
+      const staged = await ensureAdditiveTestPullRequest({
+        runId: "gate-test",
+        repoPath: FIXTURE_REPO,
+        moduleId: "src/slugify.ts",
+        generatedTestPath: path.join(tmpStage, "slugify.doppelganger.test.ts"),
+        generatedTestRelPath: "tests/slugify.doppelganger.test.ts",
+        generatedTestCode: "import { describe, it, expect } from 'vitest';\n",
+        outcomeSummary: "unverified draft",
+        allowGitHubPr: false,
+      });
+      expect(staged.prNumber).toBeUndefined();
+      expect(fs.existsSync(staged.stagedPath)).toBe(true);
+    } finally {
+      fs.rmSync(tmpStage, { recursive: true, force: true });
+    }
+  });
+
+  it("detects identical implementations and isolates run-scoped temp directory cleanup", () => {
+    expect(
+      areImplementationsIdentical(
+        "/* c1 */ export function f(x: number) { return x + 1; }",
+        "export function f(x: number) {\n  // c2\n  return x + 1;\n}"
+      )
+    ).toBe(true);
+    expect(
+      areImplementationsIdentical(
+        "export function f(x: number) { return x + 1; }",
+        "export function f(x: number) { return x + 2; }"
+      )
+    ).toBe(false);
+
+    const sealA = sealModuleWorkspace({
+      moduleId: "src/a.ts",
+      originalSource: "export function a(x: number): number { return x; }",
+      testSource: "",
+      repoName: "demo",
+      runId: "scope-run-A",
+    });
+    const sealB = sealModuleWorkspace({
+      moduleId: "src/b.ts",
+      originalSource: "export function b(x: number): number { return x; }",
+      testSource: "",
+      repoName: "demo",
+      runId: "scope-run-B",
+    });
+
+    try {
+      cleanupOrphanedArtifacts([], null, { runId: "scope-run-A" });
+      expect(fs.existsSync(sealA.sealDir)).toBe(false);
+      expect(fs.existsSync(sealB.sealDir)).toBe(true);
+    } finally {
+      cleanupOrphanedArtifacts([], sealB.sealDir, { runId: "scope-run-B" });
+    }
   });
 
   it("seals isolated temp dir with zero .git, node_modules, or original source", () => {

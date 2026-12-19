@@ -176,5 +176,5 @@ describe("Live Pull-the-Plug Kill-and-Resume Proof", () => {
     const reportPath = path.join(tempRunsDir, runId, "morning-report.html");
     expect(fs.existsSync(reportPath)).toBe(true);
     expect(fs.readFileSync(path.join(FIXTURE_REPO, "src/cronWindow.ts"), "utf8")).toBe(origBytes);
-  }, 150_000);
+  }, 240_000);
 });

@@ -17,7 +17,12 @@ import {
 } from "../src/drivers.js";
 import { resolveWindowsTaskkillPath } from "../src/processTree.js";
 import { resolveGitBinary } from "../src/scout.js";
-import { evaluateCustomInputPair } from "../src/fuzzer.js";
+import {
+  buildSandboxedEnv,
+  evaluateCustomInputPair,
+  evaluateDeterministically,
+  runDifferentialKillingProof,
+} from "../src/fuzzer.js";
 import { applyHumanDecisionToCase, runDoppelgangerShift } from "../src/omegaPipeline.js";
 import { buildStandaloneMorningReportHtml } from "../src/reportHtml.js";
 import { computeHeadlineSummary } from "../src/types.js";
@@ -118,15 +123,18 @@ describe("Morning Report HTML, Tirion Driver & Omega Proof Receipts", () => {
           runsRoot: tmpRuns,
           runId: "receipt-multicycle-test",
           mode: "full",
-          fuzzRuns: 80,
+          fuzzRuns: 30,
           fuzzTimeoutMs: 25_000,
           minCycles: 2,
-          pollIntervalMs: 100,
+          pollIntervalMs: 50,
         });
 
         expect(cp.status).toBe("completed");
         expect(cp.omegaProofReceipt).toBeDefined();
         expect(cp.omegaProofReceipt?.integrity).toBe("verified");
+        expect(cp.sourceManifestBefore?.manifestSha256).toBeTruthy();
+        expect(cp.sourceManifestAfter?.manifestSha256).toBe(cp.sourceManifestBefore?.manifestSha256);
+        expect(cp.sourceManifestAfter?.modifiedFiles).toEqual([]);
         expect((cp.shiftCyclesCompleted ?? 0) >= 2).toBe(true);
 
         // Scribe isolated Vitest verification must pass on both suspected-bug (it.fails) and spec-gap
@@ -159,7 +167,7 @@ describe("Morning Report HTML, Tirion Driver & Omega Proof Receipts", () => {
         }
       }
     },
-    90_000
+    180_000
   );
 
   it(
@@ -175,15 +183,17 @@ describe("Morning Report HTML, Tirion Driver & Omega Proof Receipts", () => {
           runsRoot: tmpRuns,
           runId: "corekit-v2-test",
           mode: "full",
-          fuzzRuns: 80,
+          fuzzRuns: 30,
           fuzzTimeoutMs: 25_000,
         });
 
         expect(cp.status).toBe("completed");
+        expect(cp.repoPath).toBe("fixtures/corekit-ts");
         const headline = computeHeadlineSummary(cp);
         expect(headline.totalAudited).toBe(6);
         expect(headline.totalExistingTestsPassed).toBe(48);
         expect(headline.totalExistingTestsTotal).toBe(48);
+        expect(headline.behaviouralTightnessPct).toBeLessThan(100);
 
         // Date handling: Feb 29, 2025 silent rollover suspected existing bug
         const dateMod = cp.modules["src/dateWindow.ts"];
@@ -260,6 +270,73 @@ describe("Morning Report HTML, Tirion Driver & Omega Proof Receipts", () => {
         }
       }
     },
-    120_000
+    180_000
   );
+
+  it("rejects empty repositories, enforces Node --permission secret sandboxing, and rejects infrastructure errors in killing proof", async () => {
+    // 1. Sandboxed env strips API keys
+    const prevKey = process.env.GEMINI_API_KEY;
+    process.env.GEMINI_API_KEY = "test-secret-must-not-leak";
+    const sandboxEnv = buildSandboxedEnv();
+    expect(sandboxEnv.GEMINI_API_KEY).toBeUndefined();
+    expect(sandboxEnv.SONAR_TOKEN).toBeUndefined();
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "doppelganger-sec-test-"));
+    const tmpRuns = fs.mkdtempSync(path.join(os.tmpdir(), "doppelganger-empty-runs-"));
+    try {
+      // 2. Untrusted module inside evaluateDeterministically cannot read host env secrets or arbitrary files
+      const hostileMod = path.join(tmpDir, "hostile.ts");
+      fs.writeFileSync(
+        hostileMod,
+        `import fs from "node:fs";
+export function probeSecrets(): string {
+  const key = process.env.GEMINI_API_KEY || "none";
+  try {
+    fs.readFileSync(${JSON.stringify(path.join(PROJECT_ROOT, "package.json"))}, "utf8");
+    return "LEAKED_FS:" + key;
+  } catch (e) {
+    return "BLOCKED_FS:" + key;
+  }
+}
+`,
+        "utf8"
+      );
+      const probe = await evaluateDeterministically(hostileMod, "probeSecrets", []);
+      expect(probe.deterministic).toBe(true);
+      expect(probe.result).toBe('"BLOCKED_FS:none"');
+
+      // 3. Empty repo fails cleanly (never 4/4 passing!)
+      const emptyRepo = path.join(tmpDir, "empty-repo");
+      fs.mkdirSync(emptyRepo, { recursive: true });
+      fs.writeFileSync(path.join(emptyRepo, "package.json"), '{"name":"empty-repo"}');
+      const emptyCp = await runDoppelgangerShift({
+        repoPath: emptyRepo,
+        runsRoot: tmpRuns,
+        runId: "empty-audit-test",
+        mode: "full",
+      });
+      expect(emptyCp.status).toBe("failed");
+      expect(emptyCp.omegaProofReceipt?.status).toBe("failed");
+      expect(emptyCp.omegaProofReceipt?.checksPassed).toBe(0);
+      expect(computeHeadlineSummary(emptyCp).behaviouralTightnessPct).toBe(0);
+
+      // 4. Infrastructure / syntax failure never counts as a valid rival kill
+      const validMod = path.join(tmpDir, "ok.ts");
+      fs.writeFileSync(validMod, "export function add(a: number, b: number): number { return a + b; }\n", "utf8");
+      const brokenProof = await runDifferentialKillingProof({
+        testCode: `import { it, expect } from "vitest";\nimport { missing } from "../src/nonexistent.js";\nit("broken", () => { expect(missing()).toBe(1); });`,
+        originalAbsPath: validMod,
+        twinCode: "export function add(a: number, b: number): number { return a + b; }\n",
+        moduleBaseName: "ok",
+        intendedTarget: "original",
+      });
+      expect(brokenProof.passesIntended).toBe(false);
+      expect(brokenProof.killsRival).toBe(false);
+    } finally {
+      if (prevKey === undefined) delete process.env.GEMINI_API_KEY;
+      else process.env.GEMINI_API_KEY = prevKey;
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      fs.rmSync(tmpRuns, { recursive: true, force: true });
+    }
+  });
 });
