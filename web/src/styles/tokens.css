@@ -168,9 +168,10 @@ p {
 
 .dg-select {
   height: 36px;
-  line-height: 1.2;
+  line-height: 34px;
   padding: 0 10px;
   max-width: 184px;
+  white-space: nowrap;
   border-radius: 8px;
   border: 0.8px solid var(--line);
   background-color: var(--bg);

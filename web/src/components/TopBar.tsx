@@ -104,12 +104,12 @@ export function TopBar({
                     {r.isSampleFixture
                       ? `${r.repoName} (sample)`
                       : r.runId === "verified-nightshift-6h"
-                        ? `${r.repoName} (6h shift)`
+                        ? `${r.repoName} (6h)`
                         : r.runId === "verified-tirion-v2"
                           ? `${r.repoName} (tirion)`
                           : r.runId === "verified-corekit-v2"
                             ? `${r.repoName} (gemini)`
-                            : `${r.repoName} (${r.runId.slice(0, 14)})`}
+                            : `${r.repoName} (${r.runId.slice(0, 10)})`}
                   </option>
                 ))}
               </select>

@@ -109,11 +109,13 @@ export function LiveInvestigationView({
               Fuzz inputs tested
             </span>
             <b className="num-tabular text-2xl font-extrabold">
-              {checkpoint.totalFuzzCasesExecuted ??
+              {(
+                checkpoint.totalFuzzCasesExecuted ??
                 Object.values(checkpoint.modules).reduce(
                   (sum, m) => sum + m.fuzzIterationsCompleted,
                   0
-                )}
+                )
+              ).toLocaleString()}
             </b>
           </div>
         </div>

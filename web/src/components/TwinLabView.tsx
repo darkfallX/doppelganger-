@@ -47,8 +47,17 @@ export function TwinLabView({
   const [repoUrlInput, setRepoUrlInput] = useState("");
   const [connectError, setConnectError] = useState<string | null>(null);
 
-  // Live custom input probing in Twin Lab
-  const [customArgsInput, setCustomArgsInput] = useState("");
+  const orderedModules: ModuleCheckpoint[] = checkpoint.moduleQueue
+    .map((id) => checkpoint.modules[id])
+    .filter((m): m is ModuleCheckpoint => Boolean(m));
+
+  const activeMod: ModuleCheckpoint | undefined =
+    checkpoint.modules[selectedModuleId] ?? orderedModules[0];
+
+  // Live custom input probing in Twin Lab (pre-populated on first paint)
+  const [customArgsInput, setCustomArgsInput] = useState(
+    () => activeMod?.divergingInput?.argsJson || "[]"
+  );
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evalError, setEvalError] = useState<string | null>(null);
   const [liveEval, setLiveEval] = useState<LiveEvalResult | null>(null);
@@ -56,13 +65,6 @@ export function TwinLabView({
   const scanBarRef = useRef<HTMLDivElement | null>(null);
   const canaryBarRef = useRef<HTMLDivElement | null>(null);
   const activeTabRef = useRef<HTMLButtonElement | null>(null);
-
-  const orderedModules: ModuleCheckpoint[] = checkpoint.moduleQueue
-    .map((id) => checkpoint.modules[id])
-    .filter((m): m is ModuleCheckpoint => Boolean(m));
-
-  const activeMod: ModuleCheckpoint | undefined =
-    checkpoint.modules[selectedModuleId] ?? orderedModules[0];
 
   const meta = getModuleVerdictMeta(activeMod);
   const canaryScore = activeMod?.contaminationScore ?? 0;
