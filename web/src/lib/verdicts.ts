@@ -25,6 +25,30 @@ export function getModuleVerdictMeta(mod?: ModuleCheckpoint): VerdictMeta {
     };
   }
 
+  if (mod.humanDecision?.choice === "original" || mod.humanDecision?.choice === "twin") {
+    return {
+      label: "Decision locked",
+      shortLabel: "Locked",
+      pillClass: "dg-pill dg-pill-verified",
+      dotColor: "var(--green)",
+      inkColor: "var(--green-ink)",
+      bgTint: "var(--green-bg)",
+      filterGroup: "verified",
+    };
+  }
+
+  if (mod.humanDecision?.choice === "bug") {
+    return {
+      label: "Confirmed bug",
+      shortLabel: "Bug",
+      pillClass: "dg-pill dg-pill-bug",
+      dotColor: "var(--red)",
+      inkColor: "var(--red-ink)",
+      bgTint: "var(--red-bg)",
+      filterGroup: "bug",
+    };
+  }
+
   if (mod.verdictCategory === "suspected-existing-bug" || mod.outcome === "suspected-bug") {
     return {
       label: "Suspected bug",

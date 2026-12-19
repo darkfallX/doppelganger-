@@ -49,6 +49,14 @@ export function TopBar({
   hasCheckpoint,
   openCasesCount,
 }: TopBarProps) {
+  const formatRunOptionLabel = (r: RunListItem): string => {
+    if (r.isSampleFixture) return `${r.repoName} (sample)`;
+    if (r.runId === "verified-nightshift-6h") return `${r.repoName} (6h)`;
+    if (r.runId === "verified-tirion-v2") return `${r.repoName} (tirion)`;
+    if (r.runId === "verified-corekit-v2") return `${r.repoName} (gemini)`;
+    return `${r.repoName} (${r.runId.slice(0, 10)})`;
+  };
+
   return (
     <header className="dg-bar">
       <div className="dg-bar-in justify-between">
@@ -101,15 +109,7 @@ export function TopBar({
               >
                 {runs.map((r) => (
                   <option key={r.runId} value={r.runId}>
-                    {r.isSampleFixture
-                      ? `${r.repoName} (sample)`
-                      : r.runId === "verified-nightshift-6h"
-                        ? `${r.repoName} (6h)`
-                        : r.runId === "verified-tirion-v2"
-                          ? `${r.repoName} (tirion)`
-                          : r.runId === "verified-corekit-v2"
-                            ? `${r.repoName} (gemini)`
-                            : `${r.repoName} (${r.runId.slice(0, 10)})`}
+                    {formatRunOptionLabel(r)}
                   </option>
                 ))}
               </select>
@@ -149,6 +149,35 @@ export function TopBar({
           </button>
         </div>
       </div>
+
+      {/* Mobile & tablet investigation run selector (< 1280px, zero clipping) */}
+      {runs.length > 1 && (
+        <div
+          className="xl:hidden border-t px-4 py-1.5 flex items-center justify-between gap-3"
+          style={{ borderColor: "var(--line-soft)", backgroundColor: "var(--panel)" }}
+        >
+          <span
+            className="font-mono-tabular text-[11px] font-semibold shrink-0"
+            style={{ color: "var(--mute)" }}
+          >
+            Investigation run
+          </span>
+          <label className="min-w-0 flex-1 max-w-[230px]">
+            <span className="sr-only">Select investigation run</span>
+            <select
+              value={selectedRunId}
+              onChange={(e) => onSelectRunId(e.target.value)}
+              className="dg-select font-mono-tabular w-full"
+            >
+              {runs.map((r) => (
+                <option key={r.runId} value={r.runId}>
+                  {formatRunOptionLabel(r)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
 
       {/* Dedicated full-width 4-tab mobile/tablet navigation row (< 1024px, zero overlap) */}
       <nav

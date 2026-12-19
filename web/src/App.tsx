@@ -31,13 +31,16 @@ function computeClientSummary(cp: ShiftCheckpoint): HeadlineSummary {
     totalExistingTestsTotal += mod.existingTestsTotal ?? 0;
     if (mod.killingProof?.passesIntended && mod.killingProof?.killsRival) {
       discriminatingTestsVerified++;
-    } else if (mod.scribeVerified) {
-      discriminatingTestsVerified++;
     }
     if (mod.verdictCategory === "missing-test-protection") missingProtectionCount++;
     if (mod.verdictCategory === "ambiguous-requirement") {
       ambiguousCount++;
       if (!mod.humanDecision) humanDecisionsPending++;
+    } else if (
+      (mod.verdictCategory === "suspected-existing-bug" || mod.outcome === "suspected-bug") &&
+      !mod.humanDecision
+    ) {
+      humanDecisionsPending++;
     }
 
     if (mod.outcome === "verified") verifiedCount++;
@@ -49,16 +52,16 @@ function computeClientSummary(cp: ShiftCheckpoint): HeadlineSummary {
   }
 
   const totalAudited = mods.length;
-  const openDiscrepancies = mods.filter(
+  const tightModules = mods.filter(
     (m) =>
-      (m.outcome === "suspected-bug" || m.outcome === "spec-gap") &&
-      !m.humanDecision &&
-      !(m.killingProof?.passesIntended && m.killingProof?.killsRival)
+      m.outcome === "verified" ||
+      ((m.humanDecision?.choice === "original" || m.humanDecision?.choice === "twin") &&
+        Boolean(m.killingProof?.passesIntended && m.killingProof?.killsRival))
   ).length;
   const behaviouralTightnessPct =
     totalAudited > 0
-      ? Math.max(0, Math.min(100, Math.round(((totalAudited - openDiscrepancies) / totalAudited) * 100)))
-      : 100;
+      ? Math.max(0, Math.min(100, Math.round((tightModules / totalAudited) * 100)))
+      : 0;
 
   return {
     totalAudited,
@@ -340,7 +343,9 @@ export function App() {
   const openCasesCount = useMemo(() => {
     if (!checkpoint) return 0;
     return Object.values(checkpoint.modules).filter(
-      (m) => m.outcome === "suspected-bug" || m.outcome === "spec-gap"
+      (m) =>
+        (m.outcome === "suspected-bug" || m.outcome === "spec-gap") &&
+        !(m.humanDecision?.choice === "original" || m.humanDecision?.choice === "twin")
     ).length;
   }, [checkpoint]);
 

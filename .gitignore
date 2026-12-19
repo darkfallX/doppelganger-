@@ -16,6 +16,7 @@ runs/*/
 !runs/verified-nightshift-6h/
 target-repos/
 *.log
+!runs/verified-nightshift-6h/nightshift-transcript.log
 *.tmp
 
 # Internal planning / production-only notes (kept local, never published)

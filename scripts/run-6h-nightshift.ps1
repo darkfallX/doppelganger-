@@ -15,6 +15,15 @@ New-Item -ItemType Directory -Force -Path $RunDir | Out-Null
 $TranscriptPath = Join-Path $RunDir "nightshift-transcript.log"
 $CheckpointPath = Join-Path $RunDir "checkpoint.json"
 
+if (-not $env:SONAR_PROJECT_KEY) {
+  $env:SONAR_PROJECT_KEY = "darkfallX_doppelganger"
+}
+
+function Sanitize-LogLine([string]$Text) {
+  if ([string]::IsNullOrEmpty($Text)) { return "" }
+  return $Text.Replace($ProjectRoot, "<workspace>")
+}
+
 # 1. Hold Win32 ES_CONTINUOUS | ES_SYSTEM_REQUIRED wake lock while allowing the screen to turn off.
 #    Released automatically in the finally block when the 6-hour shift finishes.
 Add-Type -TypeDefinition @"
@@ -75,7 +84,7 @@ try {
     # Pipe empty stdin so no child process can ever hang waiting for human input
     @() | & node @cliArgs 2>&1 | ForEach-Object {
       $ts = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-      $outLine = "[$ts] $_"
+      $outLine = "[$ts] $(Sanitize-LogLine ([string]$_))"
       Write-Output $outLine
       Add-Content -Path $TranscriptPath -Value $outLine -Encoding UTF8
     }
@@ -99,7 +108,7 @@ try {
   Write-GuardLog "Refreshing static judge bundle (npm run build:static)..."
   @() | & npm run build:static 2>&1 | ForEach-Object {
     $ts = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-    $outLine = "[$ts] $_"
+    $outLine = "[$ts] $(Sanitize-LogLine ([string]$_))"
     Write-Output $outLine
     Add-Content -Path $TranscriptPath -Value $outLine -Encoding UTF8
   }

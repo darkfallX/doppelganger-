@@ -80,7 +80,7 @@ export function MorningReportView({
             <b className="num-tabular text-2xl sm:text-[28px] font-extrabold">
               {summary.totalExistingTestsTotal > 0
                 ? `${summary.totalExistingTestsPassed}/${summary.totalExistingTestsTotal}`
-                : summary.totalAudited}
+                : "Unmeasured"}
             </b>
           </div>
           <div>
@@ -268,7 +268,14 @@ export function MorningReportView({
             </div>
             <div className="text-sm font-extrabold">{checkpoint.sonarSummary.gateStatus}</div>
             <p className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
-              {checkpoint.sonarSummary.projectKey} · 0 source edits
+              {checkpoint.sonarSummary.projectKey} ·{" "}
+              {checkpoint.sourceManifestBefore &&
+              checkpoint.sourceManifestAfter &&
+              checkpoint.sourceManifestBefore.manifestSha256 ===
+                checkpoint.sourceManifestAfter.manifestSha256 &&
+              checkpoint.sourceManifestAfter.modifiedFiles.length === 0
+                ? `src sha256 ${checkpoint.sourceManifestBefore.manifestSha256.slice(0, 8)}`
+                : "0 source edits"}
             </p>
           </div>
         </div>

@@ -160,7 +160,11 @@ export function CaseFilesView({
                     </div>
                     <div className="p-4 sm:p-5 space-y-1 min-w-0" style={{ borderColor: "var(--rule)" }}>
                       <div className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
-                        Independent Twin 2
+                        {activeCase.divergingInput.isOfflineDeterministic
+                          ? "Offline demo Twin 2"
+                          : activeCase.divergingInput.twin2Independent === false
+                            ? "Twin 2 (identical code)"
+                            : "Independent Twin 2"}
                       </div>
                       <div className="font-mono-tabular text-base sm:text-lg font-semibold break-words [overflow-wrap:anywhere]">
                         {activeCase.divergingInput.twin2Result ?? "Not needed"}
@@ -390,7 +394,7 @@ export function CaseFilesView({
                     "Original tests",
                     activeCase.existingTestsTotal
                       ? `${activeCase.existingTestsPassed ?? 0}/${activeCase.existingTestsTotal} passed`
-                      : "Passed",
+                      : "Unmeasured",
                   ],
                   [
                     "AI Twin tests",
@@ -398,7 +402,7 @@ export function CaseFilesView({
                       ? `${activeCase.twinTestsPassed ?? 0}/${activeCase.twinTestsTotal} passed`
                       : activeCase.outcome === "brittle"
                         ? "Failed"
-                        : "Passed",
+                        : "Unmeasured",
                   ],
                   ["Canary", `${canary.toFixed(2)} / 0.80`],
                   ["Seed", String(activeCase.fastCheckSeed)],
@@ -409,7 +413,16 @@ export function CaseFilesView({
                   ...(activeCase.omegaReceiptFingerprint
                     ? [["Omega SHA-256", activeCase.omegaReceiptFingerprint.slice(0, 12)]]
                     : []),
-                  ["Source edits", "0"],
+                  [
+                    "Source edits",
+                    checkpoint.sourceManifestBefore && checkpoint.sourceManifestAfter
+                      ? checkpoint.sourceManifestBefore.manifestSha256 ===
+                          checkpoint.sourceManifestAfter.manifestSha256 &&
+                        checkpoint.sourceManifestAfter.modifiedFiles.length === 0
+                        ? `0 (${checkpoint.sourceManifestBefore.manifestSha256.slice(0, 8)})`
+                        : `${checkpoint.sourceManifestAfter.modifiedFiles.length} MODIFIED`
+                      : "0",
+                  ],
                 ].map(([label, val], idx) => (
                   <div key={label} className="contents">
                     <dt

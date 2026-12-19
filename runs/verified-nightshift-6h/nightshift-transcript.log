@@ -1,0 +1,303 @@
+﻿[2026-12-18T22:46:49Z] [nightshift-guard] Windows keep-awake guard active (ES_SYSTEM_REQUIRED; display may sleep safely).
+[2026-12-18T22:46:49Z] [nightshift-guard] Starting unattended 6h Night Shift: runId=verified-nightshift-6h repo=fixtures/corekit-ts poll=5m (zero interactive prompts).
+[2026-12-18T22:46:49Z] [nightshift-guard] Launch #1 (fresh baseline + 6h continuous shift)...
+[2026-12-18T22:46:57Z] [Doppelganger] Starting full shift runId=verified-nightshift-6h target=<workspace>\fixtures\corekit-ts duration=6.00h
+[2026-12-18T22:46:57Z] [scout] Scout queued 6 module(s) from corekit-ts (local-snapshot..local-snapshot) via tirion.
+[2026-12-18T22:46:57Z] [sealer] src/csvParser.ts Sealed 1 contract stub(s) in isolated temp dir (doppelganger-seal-i1MnyO).
+[2026-12-18T22:46:58Z] (node:89752) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
+[2026-12-18T22:46:58Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:47:17Z] [twin-builder] src/csvParser.ts Built blind Twin via tirion (tirion/gemini-3.1-flash-lite) [session=sess_2edc59ded2550004] in 19500ms; canary=0.26.
+[2026-12-18T22:47:22Z] [fuzzer] src/csvParser.ts Differential worker fuzzing started (seed=344808828, resumeAt=0/250).
+[2026-12-18T22:47:23Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:47:23Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:47:23Z] [fuzzer] src/csvParser.ts 0 divergences across 250 fast-check cases.
+[2026-12-18T22:47:23Z] [adjudicator] src/csvParser.ts 0 divergences confirmed -> Spec-Tight Verified.
+[2026-12-18T22:47:23Z] [scribe] src/csvParser.ts No additive test needed; Twin discarded cleanly.
+[2026-12-18T22:47:24Z] [gatekeeper] src/csvParser.ts Finalized src/csvParser.ts -> VERIFIED (Sonar: ADVISORY_LOCAL).
+[2026-12-18T22:47:24Z] [sealer] src/dateWindow.ts Sealed 2 contract stub(s) in isolated temp dir (doppelganger-seal-QhUYfn).
+[2026-12-18T22:47:40Z] [twin-builder] src/dateWindow.ts Built blind Twin via tirion (tirion/gemini-3.1-flash-lite) [session=sess_327364fa3369ff05] in 16191ms; canary=0.17.
+[2026-12-18T22:47:46Z] [fuzzer] src/dateWindow.ts Differential worker fuzzing started (seed=752475423, resumeAt=0/250).
+[2026-12-18T22:47:47Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:47:47Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:47:47Z] [fuzzer] src/dateWindow.ts Divergence found at seed=752475423 path=0 args=["2026-02-30"].
+[2026-12-18T22:48:17Z] [adjudicator] src/dateWindow.ts 2-TWIN BUG AGREEMENT on normalizeIsoDate(["2026-02-30"]): Twins=THROWS RangeError: Invalid calendar date: "2026-02-30" vs Original="2026-03-02".
+[2026-12-18T22:48:35Z] [scribe] src/dateWindow.ts Synthesized additive test via gemini (Vitest: PASSED; Killing Proof: intended=PASS, kills rival=YES).
+[2026-12-18T22:48:35Z] [gatekeeper] src/dateWindow.ts Finalized src/dateWindow.ts -> SUSPECTED-BUG (Sonar: ADVISORY_LOCAL).
+[2026-12-18T22:48:36Z] [sealer] src/naturalSort.ts Sealed 1 contract stub(s) in isolated temp dir (doppelganger-seal-YHG4Nt).
+[2026-12-18T22:48:56Z] [twin-builder] src/naturalSort.ts Built blind Twin via tirion (tirion/gemini-3.1-flash-lite) [session=sess_f90330a9687ebc28] in 20080ms; canary=0.07.
+[2026-12-18T22:49:01Z] [fuzzer] src/naturalSort.ts Differential worker fuzzing started (seed=263743618, resumeAt=0/250).
+[2026-12-18T22:49:02Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:49:02Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:49:02Z] [fuzzer] src/naturalSort.ts Divergence found at seed=263743618 path=7 args=["release-12","Release-9"].
+[2026-12-18T22:49:26Z] [adjudicator] src/naturalSort.ts Evidence Verdict (ambiguous-requirement) on compareNatural(["release-12","Release-9"]): Original=3 vs Twin=-1.
+[2026-12-18T22:49:44Z] [scribe] src/naturalSort.ts Synthesized additive test via gemini (Vitest: PASSED; Killing Proof: intended=PASS, kills rival=YES).
+[2026-12-18T22:49:44Z] [gatekeeper] src/naturalSort.ts Finalized src/naturalSort.ts -> SPEC-GAP (Sonar: ADVISORY_LOCAL).
+[2026-12-18T22:49:44Z] [sealer] src/paginate.ts Sealed 2 contract stub(s) in isolated temp dir (doppelganger-seal-1LPog2).
+[2026-12-18T22:50:20Z] [twin-builder] src/paginate.ts Built blind Twin via tirion (tirion/gemini-3.1-flash-lite) [session=sess_5ca3015807b559d2] in 36185ms; canary=0.35.
+[2026-12-18T22:50:24Z] [fuzzer] src/paginate.ts Differential worker fuzzing started (seed=345569266, resumeAt=0/250).
+[2026-12-18T22:50:25Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:50:25Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:50:25Z] [fuzzer] src/paginate.ts Divergence found at seed=345569266 path=2 args=[-1,1,10].
+[2026-12-18T22:51:44Z] [adjudicator] src/paginate.ts Evidence Verdict (ambiguous-requirement) on computePageSlice([-1,1,10]): Original={"endIndex":0,"hasNext":false,"hasPrev":false,"page":1,"pageSize":10,"startIndex":0,"totalItems":0,"totalPages":1} vs Twin={"endIndex":-1,"hasNext":false,"hasPrev":false,"page":1,"pageSize":10,"startIndex":0,"totalItems":-1,"totalPages":1}.
+[2026-12-18T22:51:52Z] [scribe] src/paginate.ts Synthesized additive test via gemini (Vitest: PASSED; Killing Proof: intended=PASS, kills rival=YES).
+[2026-12-18T22:51:52Z] [gatekeeper] src/paginate.ts Finalized src/paginate.ts -> SPEC-GAP (Sonar: ADVISORY_LOCAL).
+[2026-12-18T22:51:52Z] [sealer] src/schemaGuard.ts Sealed 1 contract stub(s) in isolated temp dir (doppelganger-seal-yGX3Xc).
+[2026-12-18T22:52:04Z] [twin-builder] src/schemaGuard.ts Built blind Twin via tirion (tirion/gemini-3.1-flash-lite) [session=sess_c69bce19975fc956] in 11757ms; canary=0.24.
+[2026-12-18T22:52:08Z] [fuzzer] src/schemaGuard.ts Differential worker fuzzing started (seed=273482277, resumeAt=0/250).
+[2026-12-18T22:52:08Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:52:08Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:52:08Z] [fuzzer] src/schemaGuard.ts 0 divergences across 250 fast-check cases.
+[2026-12-18T22:52:08Z] [adjudicator] src/schemaGuard.ts 0 divergences confirmed -> Spec-Tight Verified.
+[2026-12-18T22:52:08Z] [scribe] src/schemaGuard.ts No additive test needed; Twin discarded cleanly.
+[2026-12-18T22:52:08Z] [gatekeeper] src/schemaGuard.ts Finalized src/schemaGuard.ts -> VERIFIED (Sonar: ADVISORY_LOCAL).
+[2026-12-18T22:52:09Z] [sealer] src/unitLedger.ts Sealed 1 contract stub(s) in isolated temp dir (doppelganger-seal-kt1KRA).
+[2026-12-18T22:52:33Z] [twin-builder] src/unitLedger.ts Built blind Twin via tirion (tirion/gemini-3.1-flash-lite) [session=sess_785313623bf642a9] in 24659ms; canary=0.12.
+[2026-12-18T22:52:36Z] [fuzzer] src/unitLedger.ts Differential worker fuzzing started (seed=502311044, resumeAt=0/250).
+[2026-12-18T22:52:36Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:52:36Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:52:36Z] [fuzzer] src/unitLedger.ts Divergence found at seed=502311044 path=0 args=[2,[1,1,1],null].
+[2026-12-18T22:53:02Z] [adjudicator] src/unitLedger.ts Evidence Verdict (ambiguous-requirement) on allocateByWeights([2,[1,1,1],null]): Original=[1,1,0] vs Twin=[0.66,0.67,0.67].
+[2026-12-18T22:53:11Z] [scribe] src/unitLedger.ts Synthesized additive test via gemini (Vitest: PASSED; Killing Proof: intended=PASS, kills rival=YES).
+[2026-12-18T22:53:11Z] [gatekeeper] src/unitLedger.ts Finalized src/unitLedger.ts -> SPEC-GAP (Sonar: ADVISORY_LOCAL).
+[2026-12-18T22:53:12Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:53:12Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:53:12Z] [fuzzer] src/csvParser.ts Unattended cycle 2 (374s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=344828842, result=verified).
+[2026-12-18T22:58:12Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T22:58:12Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T22:58:12Z] [fuzzer] src/dateWindow.ts Unattended cycle 3 (675s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752505444, result=divergence).
+[2026-12-18T23:03:13Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:03:13Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:03:13Z] [fuzzer] src/naturalSort.ts Unattended cycle 4 (975s elapsed): deepened src/naturalSort.ts with 1 UTC inputs (seed=263783646, result=divergence).
+[2026-12-18T23:08:13Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:08:13Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:08:13Z] [fuzzer] src/paginate.ts Unattended cycle 5 (1276s elapsed): deepened src/paginate.ts with 4 UTC inputs (seed=345619301, result=divergence).
+[2026-12-18T23:13:13Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:13:13Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:13:13Z] [fuzzer] src/schemaGuard.ts Unattended cycle 6 (1576s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273542319, result=verified).
+[2026-12-18T23:18:14Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:18:14Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:18:14Z] [fuzzer] src/unitLedger.ts Unattended cycle 7 (1876s elapsed): deepened src/unitLedger.ts with 4 UTC inputs (seed=502381093, result=divergence).
+[2026-12-18T23:23:15Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:23:15Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:23:15Z] [fuzzer] src/csvParser.ts Unattended cycle 8 (2177s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=344888884, result=verified).
+[2026-12-18T23:28:15Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:28:15Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:28:15Z] [fuzzer] src/dateWindow.ts Unattended cycle 9 (2478s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=752565486, result=divergence).
+[2026-12-18T23:33:16Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:33:16Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:33:16Z] [fuzzer] src/naturalSort.ts Unattended cycle 10 (2778s elapsed): deepened src/naturalSort.ts with 21 UTC inputs (seed=263843688, result=divergence).
+[2026-12-18T23:38:17Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:38:17Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:38:17Z] [fuzzer] src/paginate.ts Unattended cycle 11 (3079s elapsed): deepened src/paginate.ts with 3 UTC inputs (seed=345679343, result=divergence).
+[2026-12-18T23:43:17Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:43:17Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:43:17Z] [fuzzer] src/schemaGuard.ts Unattended cycle 12 (3379s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273602361, result=verified).
+[2026-12-18T23:48:17Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:48:17Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:48:17Z] [fuzzer] src/unitLedger.ts Unattended cycle 13 (3680s elapsed): deepened src/unitLedger.ts with 4 UTC inputs (seed=502441135, result=divergence).
+[2026-12-18T23:53:18Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:53:18Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:53:18Z] [fuzzer] src/csvParser.ts Unattended cycle 14 (3980s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=344948926, result=verified).
+[2026-12-18T23:58:19Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-18T23:58:19Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-18T23:58:19Z] [fuzzer] src/dateWindow.ts Unattended cycle 15 (4281s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=752625528, result=divergence).
+[2026-12-19T00:03:19Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:03:19Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:03:19Z] [fuzzer] src/naturalSort.ts Unattended cycle 16 (4582s elapsed): deepened src/naturalSort.ts with 10 UTC inputs (seed=263903730, result=divergence).
+[2026-12-19T00:08:20Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:08:20Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:08:20Z] [fuzzer] src/paginate.ts Unattended cycle 17 (4882s elapsed): deepened src/paginate.ts with 2 UTC inputs (seed=345739385, result=divergence).
+[2026-12-19T00:13:20Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:13:20Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:13:20Z] [fuzzer] src/schemaGuard.ts Unattended cycle 18 (5183s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273662403, result=verified).
+[2026-12-19T00:18:21Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:18:21Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:18:21Z] [fuzzer] src/unitLedger.ts Unattended cycle 19 (5483s elapsed): deepened src/unitLedger.ts with 8 UTC inputs (seed=502501177, result=divergence).
+[2026-12-19T00:23:21Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:23:21Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:23:22Z] [fuzzer] src/csvParser.ts Unattended cycle 20 (5784s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345008968, result=verified).
+[2026-12-19T00:28:22Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:28:22Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:28:22Z] [fuzzer] src/dateWindow.ts Unattended cycle 21 (6084s elapsed): deepened src/dateWindow.ts with 3 UTC inputs (seed=752685570, result=divergence).
+[2026-12-19T00:33:23Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:33:23Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:33:23Z] [fuzzer] src/naturalSort.ts Unattended cycle 22 (6385s elapsed): deepened src/naturalSort.ts with 6 UTC inputs (seed=263963772, result=divergence).
+[2026-12-19T00:38:23Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:38:23Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:38:23Z] [fuzzer] src/paginate.ts Unattended cycle 23 (6685s elapsed): deepened src/paginate.ts with 5 UTC inputs (seed=345799427, result=divergence).
+[2026-12-19T00:43:24Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:43:24Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:43:24Z] [fuzzer] src/schemaGuard.ts Unattended cycle 24 (6986s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273722445, result=verified).
+[2026-12-19T00:48:24Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:48:24Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:48:24Z] [fuzzer] src/unitLedger.ts Unattended cycle 25 (7287s elapsed): deepened src/unitLedger.ts with 1 UTC inputs (seed=502561219, result=divergence).
+[2026-12-19T00:53:25Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:53:25Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:53:25Z] [fuzzer] src/csvParser.ts Unattended cycle 26 (7587s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345069010, result=verified).
+[2026-12-19T00:58:25Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T00:58:25Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T00:58:26Z] [fuzzer] src/dateWindow.ts Unattended cycle 27 (7888s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752745612, result=divergence).
+[2026-12-19T01:03:26Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:03:26Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:03:26Z] [fuzzer] src/naturalSort.ts Unattended cycle 28 (8188s elapsed): deepened src/naturalSort.ts with 14 UTC inputs (seed=264023814, result=divergence).
+[2026-12-19T01:08:27Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:08:27Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:08:27Z] [fuzzer] src/paginate.ts Unattended cycle 29 (8489s elapsed): deepened src/paginate.ts with 7 UTC inputs (seed=345859469, result=divergence).
+[2026-12-19T01:13:27Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:13:27Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:13:27Z] [fuzzer] src/schemaGuard.ts Unattended cycle 30 (8790s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273782487, result=verified).
+[2026-12-19T01:18:28Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:18:28Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:18:28Z] [fuzzer] src/unitLedger.ts Unattended cycle 31 (9090s elapsed): deepened src/unitLedger.ts with 3 UTC inputs (seed=502621261, result=divergence).
+[2026-12-19T01:23:29Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:23:29Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:23:29Z] [fuzzer] src/csvParser.ts Unattended cycle 32 (9391s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345129052, result=verified).
+[2026-12-19T01:28:29Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:28:29Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:28:29Z] [fuzzer] src/dateWindow.ts Unattended cycle 33 (9692s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752805654, result=divergence).
+[2026-12-19T01:33:30Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:33:30Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:33:30Z] [fuzzer] src/naturalSort.ts Unattended cycle 34 (9992s elapsed): deepened src/naturalSort.ts with 3 UTC inputs (seed=264083856, result=divergence).
+[2026-12-19T01:38:31Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:38:31Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:38:31Z] [fuzzer] src/paginate.ts Unattended cycle 35 (10293s elapsed): deepened src/paginate.ts with 8 UTC inputs (seed=345919511, result=divergence).
+[2026-12-19T01:43:31Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:43:31Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:43:31Z] [fuzzer] src/schemaGuard.ts Unattended cycle 36 (10594s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273842529, result=verified).
+[2026-12-19T01:48:32Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:48:32Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:48:32Z] [fuzzer] src/unitLedger.ts Unattended cycle 37 (10894s elapsed): deepened src/unitLedger.ts with 10 UTC inputs (seed=502681303, result=divergence).
+[2026-12-19T01:53:32Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:53:32Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:53:32Z] [fuzzer] src/csvParser.ts Unattended cycle 38 (11195s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345189094, result=verified).
+[2026-12-19T01:58:33Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T01:58:33Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T01:58:33Z] [fuzzer] src/dateWindow.ts Unattended cycle 39 (11495s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752865696, result=divergence).
+[2026-12-19T02:03:33Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:03:33Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:03:33Z] [fuzzer] src/naturalSort.ts Unattended cycle 40 (11796s elapsed): deepened src/naturalSort.ts with 7 UTC inputs (seed=264143898, result=divergence).
+[2026-12-19T02:08:34Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:08:34Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:08:34Z] [fuzzer] src/paginate.ts Unattended cycle 41 (12096s elapsed): deepened src/paginate.ts with 2 UTC inputs (seed=345979553, result=divergence).
+[2026-12-19T02:13:35Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:13:35Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:13:35Z] [fuzzer] src/schemaGuard.ts Unattended cycle 42 (12397s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273902571, result=verified).
+[2026-12-19T02:18:35Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:18:35Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:18:35Z] [fuzzer] src/unitLedger.ts Unattended cycle 43 (12698s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502741345, result=divergence).
+[2026-12-19T02:23:36Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:23:36Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:23:36Z] [fuzzer] src/csvParser.ts Unattended cycle 44 (12998s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345249136, result=verified).
+[2026-12-19T02:28:36Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:28:36Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:28:36Z] [fuzzer] src/dateWindow.ts Unattended cycle 45 (13299s elapsed): deepened src/dateWindow.ts with 5 UTC inputs (seed=752925738, result=divergence).
+[2026-12-19T02:33:37Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:33:37Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:33:37Z] [fuzzer] src/naturalSort.ts Unattended cycle 46 (13599s elapsed): deepened src/naturalSort.ts with 3 UTC inputs (seed=264203940, result=divergence).
+[2026-12-19T02:38:38Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:38:38Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:38:38Z] [fuzzer] src/paginate.ts Unattended cycle 47 (13900s elapsed): deepened src/paginate.ts with 5 UTC inputs (seed=346039595, result=divergence).
+[2026-12-19T02:43:38Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:43:38Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:43:38Z] [fuzzer] src/schemaGuard.ts Unattended cycle 48 (14200s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273962613, result=verified).
+[2026-12-19T02:48:39Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:48:39Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:48:39Z] [fuzzer] src/unitLedger.ts Unattended cycle 49 (14501s elapsed): deepened src/unitLedger.ts with 1 UTC inputs (seed=502801387, result=divergence).
+[2026-12-19T02:53:39Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:53:39Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:53:39Z] [fuzzer] src/csvParser.ts Unattended cycle 50 (14802s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345309178, result=verified).
+[2026-12-19T02:58:40Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T02:58:40Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T02:58:40Z] [fuzzer] src/dateWindow.ts Unattended cycle 51 (15102s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752985780, result=divergence).
+[2026-12-19T03:03:40Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:03:40Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:03:41Z] [fuzzer] src/naturalSort.ts Unattended cycle 52 (15403s elapsed): deepened src/naturalSort.ts with 30 UTC inputs (seed=264263982, result=divergence).
+[2026-12-19T03:08:41Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:08:41Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:08:41Z] [fuzzer] src/paginate.ts Unattended cycle 53 (15703s elapsed): deepened src/paginate.ts with 2 UTC inputs (seed=346099637, result=divergence).
+[2026-12-19T03:13:41Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:13:41Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:13:42Z] [fuzzer] src/schemaGuard.ts Unattended cycle 54 (16004s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274022655, result=verified).
+[2026-12-19T03:18:42Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:18:42Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:18:42Z] [fuzzer] src/unitLedger.ts Unattended cycle 55 (16304s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502861429, result=divergence).
+[2026-12-19T03:23:43Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:23:43Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:23:43Z] [fuzzer] src/csvParser.ts Unattended cycle 56 (16605s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345369220, result=verified).
+[2026-12-19T03:28:43Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:28:43Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:28:43Z] [fuzzer] src/dateWindow.ts Unattended cycle 57 (16906s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=753045822, result=divergence).
+[2026-12-19T03:33:44Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:33:44Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:33:44Z] [fuzzer] src/naturalSort.ts Unattended cycle 58 (17206s elapsed): deepened src/naturalSort.ts with 13 UTC inputs (seed=264324024, result=divergence).
+[2026-12-19T03:38:44Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:38:44Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:38:44Z] [fuzzer] src/paginate.ts Unattended cycle 59 (17507s elapsed): deepened src/paginate.ts with 1 UTC inputs (seed=346159679, result=divergence).
+[2026-12-19T03:43:45Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:43:45Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:43:45Z] [fuzzer] src/schemaGuard.ts Unattended cycle 60 (17807s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274082697, result=verified).
+[2026-12-19T03:48:46Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:48:46Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:48:46Z] [fuzzer] src/unitLedger.ts Unattended cycle 61 (18108s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502921471, result=divergence).
+[2026-12-19T03:53:46Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:53:46Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:53:46Z] [fuzzer] src/csvParser.ts Unattended cycle 62 (18409s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345429262, result=verified).
+[2026-12-19T03:58:47Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T03:58:47Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T03:58:47Z] [fuzzer] src/dateWindow.ts Unattended cycle 63 (18709s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=753105864, result=divergence).
+[2026-12-19T04:03:47Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:03:47Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:03:47Z] [fuzzer] src/naturalSort.ts Unattended cycle 64 (19010s elapsed): deepened src/naturalSort.ts with 29 UTC inputs (seed=264384066, result=divergence).
+[2026-12-19T04:08:48Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:08:48Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:08:48Z] [fuzzer] src/paginate.ts Unattended cycle 65 (19310s elapsed): deepened src/paginate.ts with 4 UTC inputs (seed=346219721, result=divergence).
+[2026-12-19T04:13:48Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:13:49Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:13:49Z] [fuzzer] src/schemaGuard.ts Unattended cycle 66 (19611s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274142739, result=verified).
+[2026-12-19T04:18:49Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:18:49Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:18:49Z] [fuzzer] src/unitLedger.ts Unattended cycle 67 (19911s elapsed): deepened src/unitLedger.ts with 1 UTC inputs (seed=502981513, result=divergence).
+[2026-12-19T04:23:50Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:23:50Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:23:50Z] [fuzzer] src/csvParser.ts Unattended cycle 68 (20212s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345489304, result=verified).
+[2026-12-19T04:28:50Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:28:50Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:28:50Z] [fuzzer] src/dateWindow.ts Unattended cycle 69 (20513s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=753165906, result=divergence).
+[2026-12-19T04:33:51Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:33:51Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:33:51Z] [fuzzer] src/naturalSort.ts Unattended cycle 70 (20813s elapsed): deepened src/naturalSort.ts with 23 UTC inputs (seed=264444108, result=divergence).
+[2026-12-19T04:38:51Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:38:51Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:38:51Z] [fuzzer] src/paginate.ts Unattended cycle 71 (21114s elapsed): deepened src/paginate.ts with 4 UTC inputs (seed=346279763, result=divergence).
+[2026-12-19T04:43:52Z] (node:89752) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+[2026-12-19T04:43:52Z] (Use `node --trace-warnings ...` to show where the warning was created)
+[2026-12-19T04:43:52Z] [fuzzer] src/schemaGuard.ts Unattended cycle 72 (21414s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274202781, result=verified).
+[2026-12-19T04:46:57Z] [gatekeeper] Shift complete. Omega Proof Receipt opr-8c57cd6d82a0fe27 (sha256:8c57cd6d82a0, integrity=verified). Exported morning-report.html (0 production files modified).
+[2026-12-19T04:46:57Z] 
+[2026-12-19T04:46:57Z] Tonight: 6 modules baseline-audited ΓÇö 2 contracts verified, 3 spec gaps pinned, 1 suspected bugs (2 Twins agreed!), 0 contaminated (excluded), 0 brittle/mock-coupled tests.
+[2026-12-19T04:46:57Z] Omega Proof Receipt: opr-8c57cd6d82a0fe27 (sha256:8c57cd6d82a0fe27, integrity=verified)
+[2026-12-19T04:46:57Z] Checkpoint: runs/verified-nightshift-6h/checkpoint.json
+[2026-12-19T04:46:57Z] Morning Report: runs/verified-nightshift-6h/morning-report.html
+[2026-12-19T04:46:58Z] [nightshift-guard] Shift completed cleanly (exit=0, checkpoint.status=completed).
+[2026-12-19T04:46:58Z] [nightshift-guard] Refreshing static judge bundle (npm run build:static)...
+[2026-12-19T04:46:59Z] 
+[2026-12-19T04:46:59Z] > doppelganger@0.1.0 build:static
+[2026-12-19T04:46:59Z] > vite build && tsx engine/src/exportStatic.ts
+[2026-12-19T04:46:59Z] 
+[2026-12-19T04:47:01Z] [36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+[2026-12-19T04:47:01Z] transforming...
+[2026-12-19T04:47:01Z] Γ£ô 532 modules transformed.
+[2026-12-19T04:47:01Z] rendering chunks...
+[2026-12-19T04:47:01Z] computing gzip size...
+[2026-12-19T04:47:01Z] dist/web/index.html                             1.92 kB Γöé gzip:   0.93 kB
+[2026-12-19T04:47:01Z] dist/web/assets/index-BRT0kV3U.css             26.22 kB Γöé gzip:   6.27 kB
+[2026-12-19T04:47:01Z] dist/web/assets/rolldown-runtime-Dl_DZoUm.js    0.59 kB Γöé gzip:   0.35 kB
+[2026-12-19T04:47:01Z] dist/web/assets/measure-D688kOXP.js             2.83 kB Γöé gzip:   1.27 kB
+[2026-12-19T04:47:01Z] dist/web/assets/drag-measure-BjMn9ZEi.js       14.81 kB Γöé gzip:   5.23 kB
+[2026-12-19T04:47:01Z] dist/web/assets/layout-fetched-DdKCpg7D.js     36.82 kB Γöé gzip:  11.71 kB
+[2026-12-19T04:47:01Z] dist/web/assets/index-0syxKZ3p.js             417.89 kB Γöé gzip: 134.68 kB
+[2026-12-19T04:47:01Z] 
+[2026-12-19T04:47:01Z] [32mΓ£ô built in 586ms[39m
+[2026-12-19T04:47:02Z] Exported 5 run snapshot(s) to dist/web/static-runs/ for zero-backend static hosting.
+[2026-12-19T04:47:02Z] [nightshift-guard] All 6-hour artifacts ready under runs\verified-nightshift-6h (checkpoint.json, events.jsonl, omega-proof-receipts.json, morning-report.html, nightshift-transcript.log).
+[2026-12-19T04:47:02Z] [nightshift-guard] Released Windows keep-awake guard.

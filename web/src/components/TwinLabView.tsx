@@ -139,13 +139,13 @@ export function TwinLabView({
   const origTestBadge =
     activeMod.existingTestsTotal && activeMod.existingTestsTotal > 0
       ? `${activeMod.existingTestsPassed ?? 0}/${activeMod.existingTestsTotal} passed`
-      : "Suite passed";
+      : "Tests unmeasured";
   const twinTestBadge =
     activeMod.twinTestsTotal && activeMod.twinTestsTotal > 0
       ? `${activeMod.twinTestsPassed ?? 0}/${activeMod.twinTestsTotal} passed`
       : activeMod.outcome === "brittle"
         ? "Coupled test"
-        : "Suite passed";
+        : "Tests unmeasured";
 
   const handleRunCustomEval = async () => {
     if (isStaticMode) {
@@ -203,8 +203,10 @@ export function TwinLabView({
       orderedModules[0];
     if (firstDiscrepancy) {
       onSelectModuleId(firstDiscrepancy.moduleId);
+      setCustomArgsInput(firstDiscrepancy.divergingInput?.argsJson || "[]");
     }
     setLiveEval(null);
+    setEvalError(null);
     setReplayNonce((n) => n + 1);
   };
 
@@ -556,11 +558,15 @@ export function TwinLabView({
                   <span>AI Twin returned</span>
                   {activeMod.divergingInput?.twin2Result !== undefined && !liveEval && (
                     <span className="shrink-0">
-                      {activeMod.outcome === "suspected-bug"
-                        ? "2nd Twin concurred"
-                        : activeMod.divergingInput.twin2AgreedWithOriginal
-                          ? "2nd Twin matched Original"
-                          : "2nd Twin differed"}
+                      {activeMod.divergingInput.isOfflineDeterministic
+                        ? "Offline demo fixture"
+                        : activeMod.divergingInput.twin2Independent === false
+                          ? "Twin 2 identical"
+                          : activeMod.outcome === "suspected-bug"
+                            ? "2nd Twin concurred"
+                            : activeMod.divergingInput.twin2AgreedWithOriginal
+                              ? "2nd Twin matched Original"
+                              : "2nd Twin differed"}
                     </span>
                   )}
                 </div>
@@ -612,12 +618,25 @@ export function TwinLabView({
                   >
                     {hasDiscrepancy ? "DISCREPANCY FOUND" : "BEHAVIOUR MATCHED"}
                   </span>
-                  <span className={meta.pillClass}>{meta.label}</span>
-                  {activeMod.killingProof?.passesIntended && activeMod.killingProof?.killsRival && (
-                    <span className="dg-pill dg-pill-verified">
-                      <CheckIcon className="w-3 h-3" />
-                      <span>Kills rival</span>
+                  {liveEval ? (
+                    <span
+                      className={
+                        liveEval.disagreed ? meta.pillClass : "dg-pill dg-pill-verified"
+                      }
+                    >
+                      {liveEval.disagreed ? "Custom input diverged" : "Custom input matched"}
                     </span>
+                  ) : (
+                    <>
+                      <span className={meta.pillClass}>{meta.label}</span>
+                      {activeMod.killingProof?.passesIntended &&
+                        activeMod.killingProof?.killsRival && (
+                          <span className="dg-pill dg-pill-verified">
+                            <CheckIcon className="w-3 h-3" />
+                            <span>Kills rival</span>
+                          </span>
+                        )}
+                    </>
                   )}
                 </div>
                 <p className="text-sm leading-snug" style={{ color: "var(--ink-2)" }}>
