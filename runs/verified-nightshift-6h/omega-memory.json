@@ -1,0 +1,722 @@
+{
+  "id": "memb_e61b9c86a066f95da9ac9987b582e6f81f609099d30bd18e12fb7a5720e95612",
+  "fingerprint": "e61b9c86a066f95da9ac9987b582e6f81f609099d30bd18e12fb7a5720e95612",
+  "fingerprintVersion": "sha256-v2",
+  "exportedAt": "2026-12-18T22:53:11.487Z",
+  "snapshot": {
+    "id": "memv_926cd387",
+    "fingerprint": "926cd387",
+    "generatedAt": "2026-12-18T22:53:11.484Z",
+    "records": [
+      {
+        "kind": "record",
+        "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+        "updatedAt": "2026-12-18T22:47:23.495Z",
+        "fingerprint": "5c76e633",
+        "metadata": {
+          "scope": "workspace",
+          "kind": "semantic",
+          "tags": [
+            "verified",
+            "src/csvParser.ts"
+          ]
+        }
+      },
+      {
+        "kind": "record",
+        "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+        "updatedAt": "2026-12-18T22:48:35.329Z",
+        "fingerprint": "d959764e",
+        "metadata": {
+          "scope": "workspace",
+          "kind": "semantic",
+          "tags": [
+            "suspected-bug",
+            "src/dateWindow.ts"
+          ]
+        }
+      },
+      {
+        "kind": "record",
+        "id": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+        "updatedAt": "2026-12-18T22:49:44.508Z",
+        "fingerprint": "5d74f69e",
+        "metadata": {
+          "scope": "workspace",
+          "kind": "semantic",
+          "tags": [
+            "spec-gap",
+            "src/naturalSort.ts"
+          ]
+        }
+      },
+      {
+        "kind": "record",
+        "id": "mem_24c32d5d-489d-4da8-87b7-4425fd15590a",
+        "updatedAt": "2026-12-18T22:51:52.807Z",
+        "fingerprint": "92803b62",
+        "metadata": {
+          "scope": "workspace",
+          "kind": "semantic",
+          "tags": [
+            "spec-gap",
+            "src/paginate.ts"
+          ]
+        }
+      },
+      {
+        "kind": "record",
+        "id": "mem_af01aa71-5669-4690-bd1a-9fd2bd378952",
+        "updatedAt": "2026-12-18T22:52:08.930Z",
+        "fingerprint": "60053832",
+        "metadata": {
+          "scope": "workspace",
+          "kind": "semantic",
+          "tags": [
+            "verified",
+            "src/schemaGuard.ts"
+          ]
+        }
+      },
+      {
+        "kind": "record",
+        "id": "mem_f6145aaa-a4c3-4cfe-9b97-2acbdf3e6524",
+        "updatedAt": "2026-12-18T22:53:11.483Z",
+        "fingerprint": "503903c9",
+        "metadata": {
+          "scope": "workspace",
+          "kind": "semantic",
+          "tags": [
+            "spec-gap",
+            "src/unitLedger.ts"
+          ]
+        }
+      }
+    ],
+    "blocks": [],
+    "operationsThrough": "memop_ab665b97-d557-483c-831d-9752e8169074",
+    "stats": {
+      "records": 6,
+      "blocks": 0,
+      "operations": 11
+    }
+  },
+  "records": [
+    {
+      "scope": "workspace",
+      "workspaceId": "verified-nightshift-6h",
+      "kind": "semantic",
+      "content": "Audited src/csvParser.ts: outcome=verified, seed=344808828, canary=0.2569.",
+      "importance": 0.65,
+      "tags": [
+        "verified",
+        "src/csvParser.ts"
+      ],
+      "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+      "createdAt": "2026-12-18T22:47:23.495Z",
+      "updatedAt": "2026-12-18T22:47:23.495Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "verified-nightshift-6h",
+      "kind": "semantic",
+      "content": "Audited src/dateWindow.ts: outcome=suspected-bug, seed=752475423, canary=0.1712.",
+      "importance": 0.95,
+      "tags": [
+        "suspected-bug",
+        "src/dateWindow.ts"
+      ],
+      "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+      "createdAt": "2026-12-18T22:48:35.329Z",
+      "updatedAt": "2026-12-18T22:48:35.329Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "verified-nightshift-6h",
+      "kind": "semantic",
+      "content": "Audited src/naturalSort.ts: outcome=spec-gap, seed=263743618, canary=0.0687.",
+      "importance": 0.65,
+      "tags": [
+        "spec-gap",
+        "src/naturalSort.ts"
+      ],
+      "id": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+      "createdAt": "2026-12-18T22:49:44.508Z",
+      "updatedAt": "2026-12-18T22:49:44.508Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "verified-nightshift-6h",
+      "kind": "semantic",
+      "content": "Audited src/paginate.ts: outcome=spec-gap, seed=345569266, canary=0.3484.",
+      "importance": 0.65,
+      "tags": [
+        "spec-gap",
+        "src/paginate.ts"
+      ],
+      "id": "mem_24c32d5d-489d-4da8-87b7-4425fd15590a",
+      "createdAt": "2026-12-18T22:51:52.807Z",
+      "updatedAt": "2026-12-18T22:51:52.807Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "verified-nightshift-6h",
+      "kind": "semantic",
+      "content": "Audited src/schemaGuard.ts: outcome=verified, seed=273482277, canary=0.2401.",
+      "importance": 0.65,
+      "tags": [
+        "verified",
+        "src/schemaGuard.ts"
+      ],
+      "id": "mem_af01aa71-5669-4690-bd1a-9fd2bd378952",
+      "createdAt": "2026-12-18T22:52:08.930Z",
+      "updatedAt": "2026-12-18T22:52:08.930Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "verified-nightshift-6h",
+      "kind": "semantic",
+      "content": "Audited src/unitLedger.ts: outcome=spec-gap, seed=502311044, canary=0.1162.",
+      "importance": 0.65,
+      "tags": [
+        "spec-gap",
+        "src/unitLedger.ts"
+      ],
+      "id": "mem_f6145aaa-a4c3-4cfe-9b97-2acbdf3e6524",
+      "createdAt": "2026-12-18T22:53:11.483Z",
+      "updatedAt": "2026-12-18T22:53:11.483Z"
+    }
+  ],
+  "blocks": [],
+  "links": [],
+  "operations": [
+    {
+      "id": "memop_1e0324e4-58ee-465a-90be-ce6fc22806c1",
+      "kind": "record.put",
+      "createdAt": "2026-12-18T22:47:24.074Z",
+      "memoryId": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+      "after": {
+        "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+        "kind": "semantic",
+        "scope": "workspace",
+        "workspaceId": "verified-nightshift-6h",
+        "content": "Audited src/csvParser.ts: outcome=verified, seed=344808828, canary=0.2569.",
+        "tags": [
+          "verified",
+          "src/csvParser.ts"
+        ],
+        "importance": 0.65,
+        "createdAt": "2026-12-18T22:47:23.495Z",
+        "updatedAt": "2026-12-18T22:47:23.495Z"
+      }
+    },
+    {
+      "id": "memop_8b66d625-cc3b-44eb-80a1-953f2c96f61d",
+      "kind": "snapshot.create",
+      "createdAt": "2026-12-18T22:47:24.082Z",
+      "after": {
+        "id": "memv_d3c9c5c1",
+        "fingerprint": "d3c9c5c1",
+        "generatedAt": "2026-12-18T22:47:24.080Z",
+        "records": [
+          {
+            "kind": "record",
+            "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+            "updatedAt": "2026-12-18T22:47:23.495Z",
+            "fingerprint": "5c76e633",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/csvParser.ts"
+              ]
+            }
+          }
+        ],
+        "blocks": [],
+        "operationsThrough": "memop_1e0324e4-58ee-465a-90be-ce6fc22806c1",
+        "stats": {
+          "records": 1,
+          "blocks": 0,
+          "operations": 1
+        }
+      }
+    },
+    {
+      "id": "memop_97af6b42-f864-47f7-bbf3-279e99ec14df",
+      "kind": "record.put",
+      "createdAt": "2026-12-18T22:48:35.868Z",
+      "memoryId": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+      "after": {
+        "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+        "kind": "semantic",
+        "scope": "workspace",
+        "workspaceId": "verified-nightshift-6h",
+        "content": "Audited src/dateWindow.ts: outcome=suspected-bug, seed=752475423, canary=0.1712.",
+        "tags": [
+          "suspected-bug",
+          "src/dateWindow.ts"
+        ],
+        "importance": 0.95,
+        "createdAt": "2026-12-18T22:48:35.329Z",
+        "updatedAt": "2026-12-18T22:48:35.329Z"
+      }
+    },
+    {
+      "id": "memop_74d02157-6766-46b6-aa23-5da10619dad1",
+      "kind": "snapshot.create",
+      "createdAt": "2026-12-18T22:48:35.869Z",
+      "after": {
+        "id": "memv_ecc749d9",
+        "fingerprint": "ecc749d9",
+        "generatedAt": "2026-12-18T22:48:35.868Z",
+        "records": [
+          {
+            "kind": "record",
+            "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+            "updatedAt": "2026-12-18T22:47:23.495Z",
+            "fingerprint": "5c76e633",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/csvParser.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+            "updatedAt": "2026-12-18T22:48:35.329Z",
+            "fingerprint": "d959764e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "suspected-bug",
+                "src/dateWindow.ts"
+              ]
+            }
+          }
+        ],
+        "blocks": [],
+        "operationsThrough": "memop_97af6b42-f864-47f7-bbf3-279e99ec14df",
+        "stats": {
+          "records": 2,
+          "blocks": 0,
+          "operations": 3
+        }
+      }
+    },
+    {
+      "id": "memop_982f9c55-2a1b-43cc-a52f-a758ad70ad0c",
+      "kind": "record.put",
+      "createdAt": "2026-12-18T22:49:44.518Z",
+      "memoryId": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+      "after": {
+        "id": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+        "kind": "semantic",
+        "scope": "workspace",
+        "workspaceId": "verified-nightshift-6h",
+        "content": "Audited src/naturalSort.ts: outcome=spec-gap, seed=263743618, canary=0.0687.",
+        "tags": [
+          "spec-gap",
+          "src/naturalSort.ts"
+        ],
+        "importance": 0.65,
+        "createdAt": "2026-12-18T22:49:44.508Z",
+        "updatedAt": "2026-12-18T22:49:44.508Z"
+      }
+    },
+    {
+      "id": "memop_1f38ee1d-50d3-4923-b8c0-1a12240a2d97",
+      "kind": "snapshot.create",
+      "createdAt": "2026-12-18T22:49:44.520Z",
+      "after": {
+        "id": "memv_78c1cfc7",
+        "fingerprint": "78c1cfc7",
+        "generatedAt": "2026-12-18T22:49:44.518Z",
+        "records": [
+          {
+            "kind": "record",
+            "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+            "updatedAt": "2026-12-18T22:47:23.495Z",
+            "fingerprint": "5c76e633",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/csvParser.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+            "updatedAt": "2026-12-18T22:48:35.329Z",
+            "fingerprint": "d959764e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "suspected-bug",
+                "src/dateWindow.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+            "updatedAt": "2026-12-18T22:49:44.508Z",
+            "fingerprint": "5d74f69e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/naturalSort.ts"
+              ]
+            }
+          }
+        ],
+        "blocks": [],
+        "operationsThrough": "memop_982f9c55-2a1b-43cc-a52f-a758ad70ad0c",
+        "stats": {
+          "records": 3,
+          "blocks": 0,
+          "operations": 5
+        }
+      }
+    },
+    {
+      "id": "memop_68f988be-580a-4bc0-9062-27b8b177c337",
+      "kind": "record.put",
+      "createdAt": "2026-12-18T22:51:52.809Z",
+      "memoryId": "mem_24c32d5d-489d-4da8-87b7-4425fd15590a",
+      "after": {
+        "id": "mem_24c32d5d-489d-4da8-87b7-4425fd15590a",
+        "kind": "semantic",
+        "scope": "workspace",
+        "workspaceId": "verified-nightshift-6h",
+        "content": "Audited src/paginate.ts: outcome=spec-gap, seed=345569266, canary=0.3484.",
+        "tags": [
+          "spec-gap",
+          "src/paginate.ts"
+        ],
+        "importance": 0.65,
+        "createdAt": "2026-12-18T22:51:52.807Z",
+        "updatedAt": "2026-12-18T22:51:52.807Z"
+      }
+    },
+    {
+      "id": "memop_952aa894-7fc9-45ad-9716-6c70b158fbf5",
+      "kind": "snapshot.create",
+      "createdAt": "2026-12-18T22:51:52.810Z",
+      "after": {
+        "id": "memv_3a79cf7d",
+        "fingerprint": "3a79cf7d",
+        "generatedAt": "2026-12-18T22:51:52.809Z",
+        "records": [
+          {
+            "kind": "record",
+            "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+            "updatedAt": "2026-12-18T22:47:23.495Z",
+            "fingerprint": "5c76e633",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/csvParser.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+            "updatedAt": "2026-12-18T22:48:35.329Z",
+            "fingerprint": "d959764e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "suspected-bug",
+                "src/dateWindow.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+            "updatedAt": "2026-12-18T22:49:44.508Z",
+            "fingerprint": "5d74f69e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/naturalSort.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_24c32d5d-489d-4da8-87b7-4425fd15590a",
+            "updatedAt": "2026-12-18T22:51:52.807Z",
+            "fingerprint": "92803b62",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/paginate.ts"
+              ]
+            }
+          }
+        ],
+        "blocks": [],
+        "operationsThrough": "memop_68f988be-580a-4bc0-9062-27b8b177c337",
+        "stats": {
+          "records": 4,
+          "blocks": 0,
+          "operations": 7
+        }
+      }
+    },
+    {
+      "id": "memop_d06a2f15-5c90-48f9-87cf-95ff7a978bcc",
+      "kind": "record.put",
+      "createdAt": "2026-12-18T22:52:08.931Z",
+      "memoryId": "mem_af01aa71-5669-4690-bd1a-9fd2bd378952",
+      "after": {
+        "id": "mem_af01aa71-5669-4690-bd1a-9fd2bd378952",
+        "kind": "semantic",
+        "scope": "workspace",
+        "workspaceId": "verified-nightshift-6h",
+        "content": "Audited src/schemaGuard.ts: outcome=verified, seed=273482277, canary=0.2401.",
+        "tags": [
+          "verified",
+          "src/schemaGuard.ts"
+        ],
+        "importance": 0.65,
+        "createdAt": "2026-12-18T22:52:08.930Z",
+        "updatedAt": "2026-12-18T22:52:08.930Z"
+      }
+    },
+    {
+      "id": "memop_b7cf9841-1399-4361-ae74-26cae71b696a",
+      "kind": "snapshot.create",
+      "createdAt": "2026-12-18T22:52:08.932Z",
+      "after": {
+        "id": "memv_87e691e5",
+        "fingerprint": "87e691e5",
+        "generatedAt": "2026-12-18T22:52:08.932Z",
+        "records": [
+          {
+            "kind": "record",
+            "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+            "updatedAt": "2026-12-18T22:47:23.495Z",
+            "fingerprint": "5c76e633",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/csvParser.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+            "updatedAt": "2026-12-18T22:48:35.329Z",
+            "fingerprint": "d959764e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "suspected-bug",
+                "src/dateWindow.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+            "updatedAt": "2026-12-18T22:49:44.508Z",
+            "fingerprint": "5d74f69e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/naturalSort.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_24c32d5d-489d-4da8-87b7-4425fd15590a",
+            "updatedAt": "2026-12-18T22:51:52.807Z",
+            "fingerprint": "92803b62",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/paginate.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_af01aa71-5669-4690-bd1a-9fd2bd378952",
+            "updatedAt": "2026-12-18T22:52:08.930Z",
+            "fingerprint": "60053832",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/schemaGuard.ts"
+              ]
+            }
+          }
+        ],
+        "blocks": [],
+        "operationsThrough": "memop_d06a2f15-5c90-48f9-87cf-95ff7a978bcc",
+        "stats": {
+          "records": 5,
+          "blocks": 0,
+          "operations": 9
+        }
+      }
+    },
+    {
+      "id": "memop_ab665b97-d557-483c-831d-9752e8169074",
+      "kind": "record.put",
+      "createdAt": "2026-12-18T22:53:11.484Z",
+      "memoryId": "mem_f6145aaa-a4c3-4cfe-9b97-2acbdf3e6524",
+      "after": {
+        "id": "mem_f6145aaa-a4c3-4cfe-9b97-2acbdf3e6524",
+        "kind": "semantic",
+        "scope": "workspace",
+        "workspaceId": "verified-nightshift-6h",
+        "content": "Audited src/unitLedger.ts: outcome=spec-gap, seed=502311044, canary=0.1162.",
+        "tags": [
+          "spec-gap",
+          "src/unitLedger.ts"
+        ],
+        "importance": 0.65,
+        "createdAt": "2026-12-18T22:53:11.483Z",
+        "updatedAt": "2026-12-18T22:53:11.483Z"
+      }
+    },
+    {
+      "id": "memop_3117a6e3-f929-458d-a36f-2c2fef25a9dc",
+      "kind": "snapshot.create",
+      "createdAt": "2026-12-18T22:53:11.486Z",
+      "after": {
+        "id": "memv_926cd387",
+        "fingerprint": "926cd387",
+        "generatedAt": "2026-12-18T22:53:11.484Z",
+        "records": [
+          {
+            "kind": "record",
+            "id": "mem_c13c8c63-3039-4878-9b42-25bd3d0297c6",
+            "updatedAt": "2026-12-18T22:47:23.495Z",
+            "fingerprint": "5c76e633",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/csvParser.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_17c8868b-939a-445d-a0a3-d3ddbb63c7ce",
+            "updatedAt": "2026-12-18T22:48:35.329Z",
+            "fingerprint": "d959764e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "suspected-bug",
+                "src/dateWindow.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_62501491-6685-4f79-b575-fbeedbca4d52",
+            "updatedAt": "2026-12-18T22:49:44.508Z",
+            "fingerprint": "5d74f69e",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/naturalSort.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_24c32d5d-489d-4da8-87b7-4425fd15590a",
+            "updatedAt": "2026-12-18T22:51:52.807Z",
+            "fingerprint": "92803b62",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/paginate.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_af01aa71-5669-4690-bd1a-9fd2bd378952",
+            "updatedAt": "2026-12-18T22:52:08.930Z",
+            "fingerprint": "60053832",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "verified",
+                "src/schemaGuard.ts"
+              ]
+            }
+          },
+          {
+            "kind": "record",
+            "id": "mem_f6145aaa-a4c3-4cfe-9b97-2acbdf3e6524",
+            "updatedAt": "2026-12-18T22:53:11.483Z",
+            "fingerprint": "503903c9",
+            "metadata": {
+              "scope": "workspace",
+              "kind": "semantic",
+              "tags": [
+                "spec-gap",
+                "src/unitLedger.ts"
+              ]
+            }
+          }
+        ],
+        "blocks": [],
+        "operationsThrough": "memop_ab665b97-d557-483c-831d-9752e8169074",
+        "stats": {
+          "records": 6,
+          "blocks": 0,
+          "operations": 11
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,630 @@
+[
+  {
+    "id": "opr-61f930107e48b276",
+    "protocol": "omega-evidence-proof/v0",
+    "status": "passed",
+    "passed": true,
+    "surface": "doppelganger-module-audit",
+    "source": "doppelganger-gatekeeper",
+    "generatedAt": "2026-12-18T22:47:23.478Z",
+    "createdAt": "2026-12-18T22:47:23.483Z",
+    "fingerprint": "61f930107e48b276a7b4e9044cf7883e127c5cc0b67175fa1446f70487280ae1",
+    "summary": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "doppelganger-module-audit",
+      "generatedAt": "2026-12-18T22:47:23.478Z",
+      "checks": 3,
+      "failedChecks": 0,
+      "warningChecks": 0,
+      "skippedChecks": 0,
+      "summary": "omega-evidence-proof/v0 status=passed surface=doppelganger-module-audit subject=module:src/csvParser.ts checks=3",
+      "integrity": "verified"
+    },
+    "receipt": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "generatedAt": "2026-12-18T22:47:23.478Z",
+      "surface": "doppelganger-module-audit",
+      "subject": {
+        "kind": "module",
+        "id": "src/csvParser.ts",
+        "ref": "local-snapshot"
+      },
+      "checks": [
+        {
+          "id": "clean-room-seal",
+          "status": "passed",
+          "assertions": [
+            "Isolated OS temp workspace contained zero original source bodies or .git metadata."
+          ]
+        },
+        {
+          "id": "contamination-canary",
+          "status": "passed",
+          "assertions": [
+            "Contamination canary score 0.26 <= 0.80."
+          ]
+        },
+        {
+          "id": "differential-fuzzing",
+          "status": "passed",
+          "assertions": [
+            "Completed 250/250 UTC fast-check cases (seed=344808828, outcome=verified)."
+          ]
+        }
+      ],
+      "evidenceRefs": {
+        "checkpoint": [
+          "runs/verified-nightshift-6h/checkpoint.json"
+        ],
+        "events": [
+          "runs/verified-nightshift-6h/events.jsonl"
+        ]
+      },
+      "metrics": {
+        "fuzzIterationsCompleted": 250,
+        "contaminationScore": 0.2569,
+        "sourceEdits": 0
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "2338358498ed907fe998acf7e0c4abc0784c074398efe050f8584674c20b648c"
+      }
+    },
+    "tags": [
+      "proof-receipt",
+      "omega-evidence-proof/v0",
+      "doppelganger-module-audit",
+      "passed",
+      "verified",
+      "src/csvParser.ts",
+      "verified-nightshift-6h"
+    ]
+  },
+  {
+    "id": "opr-b446eb21b2022ebb",
+    "protocol": "omega-evidence-proof/v0",
+    "status": "passed",
+    "passed": true,
+    "surface": "doppelganger-module-audit",
+    "source": "doppelganger-gatekeeper",
+    "generatedAt": "2026-12-18T22:48:35.311Z",
+    "createdAt": "2026-12-18T22:48:35.313Z",
+    "fingerprint": "b446eb21b2022ebb83ed0dfd221e09d3c1af4a91cb49be37dd21c7fd32222dbe",
+    "summary": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "doppelganger-module-audit",
+      "generatedAt": "2026-12-18T22:48:35.311Z",
+      "checks": 4,
+      "failedChecks": 0,
+      "warningChecks": 0,
+      "skippedChecks": 0,
+      "summary": "omega-evidence-proof/v0 status=passed surface=doppelganger-module-audit subject=module:src/dateWindow.ts checks=4",
+      "integrity": "verified"
+    },
+    "receipt": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "generatedAt": "2026-12-18T22:48:35.311Z",
+      "surface": "doppelganger-module-audit",
+      "subject": {
+        "kind": "module",
+        "id": "src/dateWindow.ts",
+        "ref": "local-snapshot"
+      },
+      "checks": [
+        {
+          "id": "clean-room-seal",
+          "status": "passed",
+          "assertions": [
+            "Isolated OS temp workspace contained zero original source bodies or .git metadata."
+          ]
+        },
+        {
+          "id": "contamination-canary",
+          "status": "passed",
+          "assertions": [
+            "Contamination canary score 0.17 <= 0.80."
+          ]
+        },
+        {
+          "id": "differential-fuzzing",
+          "status": "passed",
+          "assertions": [
+            "Completed 1/250 UTC fast-check cases (seed=752475423, outcome=suspected-bug)."
+          ]
+        },
+        {
+          "id": "additive-test-validation",
+          "status": "passed",
+          "assertions": [
+            "Additive test tests/dateWindow.doppelganger.test.ts verified against unmodified source (green)."
+          ]
+        }
+      ],
+      "evidenceRefs": {
+        "checkpoint": [
+          "runs/verified-nightshift-6h/checkpoint.json"
+        ],
+        "events": [
+          "runs/verified-nightshift-6h/events.jsonl"
+        ]
+      },
+      "metrics": {
+        "fuzzIterationsCompleted": 1,
+        "contaminationScore": 0.1712,
+        "sourceEdits": 0
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "ace4086985d2a05f84d7745ac942e4270e2b74198a3cf9e4bd3a83cb8365197a"
+      }
+    },
+    "tags": [
+      "proof-receipt",
+      "omega-evidence-proof/v0",
+      "doppelganger-module-audit",
+      "passed",
+      "suspected-bug",
+      "src/dateWindow.ts",
+      "verified-nightshift-6h"
+    ]
+  },
+  {
+    "id": "opr-52a7238b874797a5",
+    "protocol": "omega-evidence-proof/v0",
+    "status": "passed",
+    "passed": true,
+    "surface": "doppelganger-module-audit",
+    "source": "doppelganger-gatekeeper",
+    "generatedAt": "2026-12-18T22:49:44.458Z",
+    "createdAt": "2026-12-18T22:49:44.460Z",
+    "fingerprint": "52a7238b874797a5c23143f7142d1c5d9f435ebb52a0fe9185a131f7f345582e",
+    "summary": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "doppelganger-module-audit",
+      "generatedAt": "2026-12-18T22:49:44.458Z",
+      "checks": 4,
+      "failedChecks": 0,
+      "warningChecks": 0,
+      "skippedChecks": 0,
+      "summary": "omega-evidence-proof/v0 status=passed surface=doppelganger-module-audit subject=module:src/naturalSort.ts checks=4",
+      "integrity": "verified"
+    },
+    "receipt": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "generatedAt": "2026-12-18T22:49:44.458Z",
+      "surface": "doppelganger-module-audit",
+      "subject": {
+        "kind": "module",
+        "id": "src/naturalSort.ts",
+        "ref": "local-snapshot"
+      },
+      "checks": [
+        {
+          "id": "clean-room-seal",
+          "status": "passed",
+          "assertions": [
+            "Isolated OS temp workspace contained zero original source bodies or .git metadata."
+          ]
+        },
+        {
+          "id": "contamination-canary",
+          "status": "passed",
+          "assertions": [
+            "Contamination canary score 0.07 <= 0.80."
+          ]
+        },
+        {
+          "id": "differential-fuzzing",
+          "status": "passed",
+          "assertions": [
+            "Completed 8/250 UTC fast-check cases (seed=263743618, outcome=spec-gap)."
+          ]
+        },
+        {
+          "id": "additive-test-validation",
+          "status": "passed",
+          "assertions": [
+            "Additive test tests/naturalSort.doppelganger.test.ts verified against unmodified source (green)."
+          ]
+        }
+      ],
+      "evidenceRefs": {
+        "checkpoint": [
+          "runs/verified-nightshift-6h/checkpoint.json"
+        ],
+        "events": [
+          "runs/verified-nightshift-6h/events.jsonl"
+        ]
+      },
+      "metrics": {
+        "fuzzIterationsCompleted": 8,
+        "contaminationScore": 0.0687,
+        "sourceEdits": 0
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "26da32bdf536bce90bd06f32d2632fe396b091f4b55f60229adccb5227f2353f"
+      }
+    },
+    "tags": [
+      "proof-receipt",
+      "omega-evidence-proof/v0",
+      "doppelganger-module-audit",
+      "passed",
+      "spec-gap",
+      "src/naturalSort.ts",
+      "verified-nightshift-6h"
+    ]
+  },
+  {
+    "id": "opr-2e6388c06d3e0bce",
+    "protocol": "omega-evidence-proof/v0",
+    "status": "passed",
+    "passed": true,
+    "surface": "doppelganger-module-audit",
+    "source": "doppelganger-gatekeeper",
+    "generatedAt": "2026-12-18T22:51:52.797Z",
+    "createdAt": "2026-12-18T22:51:52.798Z",
+    "fingerprint": "2e6388c06d3e0bce86a1b9849a4372d684ad25f0732e250265b897847bc79f95",
+    "summary": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "doppelganger-module-audit",
+      "generatedAt": "2026-12-18T22:51:52.797Z",
+      "checks": 4,
+      "failedChecks": 0,
+      "warningChecks": 0,
+      "skippedChecks": 0,
+      "summary": "omega-evidence-proof/v0 status=passed surface=doppelganger-module-audit subject=module:src/paginate.ts checks=4",
+      "integrity": "verified"
+    },
+    "receipt": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "generatedAt": "2026-12-18T22:51:52.797Z",
+      "surface": "doppelganger-module-audit",
+      "subject": {
+        "kind": "module",
+        "id": "src/paginate.ts",
+        "ref": "local-snapshot"
+      },
+      "checks": [
+        {
+          "id": "clean-room-seal",
+          "status": "passed",
+          "assertions": [
+            "Isolated OS temp workspace contained zero original source bodies or .git metadata."
+          ]
+        },
+        {
+          "id": "contamination-canary",
+          "status": "passed",
+          "assertions": [
+            "Contamination canary score 0.35 <= 0.80."
+          ]
+        },
+        {
+          "id": "differential-fuzzing",
+          "status": "passed",
+          "assertions": [
+            "Completed 3/250 UTC fast-check cases (seed=345569266, outcome=spec-gap)."
+          ]
+        },
+        {
+          "id": "additive-test-validation",
+          "status": "passed",
+          "assertions": [
+            "Additive test tests/paginate.doppelganger.test.ts verified against unmodified source (green)."
+          ]
+        }
+      ],
+      "evidenceRefs": {
+        "checkpoint": [
+          "runs/verified-nightshift-6h/checkpoint.json"
+        ],
+        "events": [
+          "runs/verified-nightshift-6h/events.jsonl"
+        ]
+      },
+      "metrics": {
+        "fuzzIterationsCompleted": 3,
+        "contaminationScore": 0.3484,
+        "sourceEdits": 0
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "84bbd41aaf435872e33b0e689c9872c8057fb5776042735c11cb1a9600c32fb7"
+      }
+    },
+    "tags": [
+      "proof-receipt",
+      "omega-evidence-proof/v0",
+      "doppelganger-module-audit",
+      "passed",
+      "spec-gap",
+      "src/paginate.ts",
+      "verified-nightshift-6h"
+    ]
+  },
+  {
+    "id": "opr-298ef2e361799151",
+    "protocol": "omega-evidence-proof/v0",
+    "status": "passed",
+    "passed": true,
+    "surface": "doppelganger-module-audit",
+    "source": "doppelganger-gatekeeper",
+    "generatedAt": "2026-12-18T22:52:08.918Z",
+    "createdAt": "2026-12-18T22:52:08.920Z",
+    "fingerprint": "298ef2e361799151785c009f3c0c83d9ec3621736068ecbdb6efbe9f96ac3c62",
+    "summary": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "doppelganger-module-audit",
+      "generatedAt": "2026-12-18T22:52:08.918Z",
+      "checks": 3,
+      "failedChecks": 0,
+      "warningChecks": 0,
+      "skippedChecks": 0,
+      "summary": "omega-evidence-proof/v0 status=passed surface=doppelganger-module-audit subject=module:src/schemaGuard.ts checks=3",
+      "integrity": "verified"
+    },
+    "receipt": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "generatedAt": "2026-12-18T22:52:08.918Z",
+      "surface": "doppelganger-module-audit",
+      "subject": {
+        "kind": "module",
+        "id": "src/schemaGuard.ts",
+        "ref": "local-snapshot"
+      },
+      "checks": [
+        {
+          "id": "clean-room-seal",
+          "status": "passed",
+          "assertions": [
+            "Isolated OS temp workspace contained zero original source bodies or .git metadata."
+          ]
+        },
+        {
+          "id": "contamination-canary",
+          "status": "passed",
+          "assertions": [
+            "Contamination canary score 0.24 <= 0.80."
+          ]
+        },
+        {
+          "id": "differential-fuzzing",
+          "status": "passed",
+          "assertions": [
+            "Completed 250/250 UTC fast-check cases (seed=273482277, outcome=verified)."
+          ]
+        }
+      ],
+      "evidenceRefs": {
+        "checkpoint": [
+          "runs/verified-nightshift-6h/checkpoint.json"
+        ],
+        "events": [
+          "runs/verified-nightshift-6h/events.jsonl"
+        ]
+      },
+      "metrics": {
+        "fuzzIterationsCompleted": 250,
+        "contaminationScore": 0.2401,
+        "sourceEdits": 0
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "6b90b17d6425140817558260c244d61524c985d99af7c2165405d29383d8a247"
+      }
+    },
+    "tags": [
+      "proof-receipt",
+      "omega-evidence-proof/v0",
+      "doppelganger-module-audit",
+      "passed",
+      "verified",
+      "src/schemaGuard.ts",
+      "verified-nightshift-6h"
+    ]
+  },
+  {
+    "id": "opr-b347359eab9ae438",
+    "protocol": "omega-evidence-proof/v0",
+    "status": "passed",
+    "passed": true,
+    "surface": "doppelganger-module-audit",
+    "source": "doppelganger-gatekeeper",
+    "generatedAt": "2026-12-18T22:53:11.471Z",
+    "createdAt": "2026-12-18T22:53:11.472Z",
+    "fingerprint": "b347359eab9ae4385b9163521f9bbc306d5fd64ecb62c2fcf4b82152e825ee1b",
+    "summary": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "doppelganger-module-audit",
+      "generatedAt": "2026-12-18T22:53:11.471Z",
+      "checks": 4,
+      "failedChecks": 0,
+      "warningChecks": 0,
+      "skippedChecks": 0,
+      "summary": "omega-evidence-proof/v0 status=passed surface=doppelganger-module-audit subject=module:src/unitLedger.ts checks=4",
+      "integrity": "verified"
+    },
+    "receipt": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "generatedAt": "2026-12-18T22:53:11.471Z",
+      "surface": "doppelganger-module-audit",
+      "subject": {
+        "kind": "module",
+        "id": "src/unitLedger.ts",
+        "ref": "local-snapshot"
+      },
+      "checks": [
+        {
+          "id": "clean-room-seal",
+          "status": "passed",
+          "assertions": [
+            "Isolated OS temp workspace contained zero original source bodies or .git metadata."
+          ]
+        },
+        {
+          "id": "contamination-canary",
+          "status": "passed",
+          "assertions": [
+            "Contamination canary score 0.12 <= 0.80."
+          ]
+        },
+        {
+          "id": "differential-fuzzing",
+          "status": "passed",
+          "assertions": [
+            "Completed 1/250 UTC fast-check cases (seed=502311044, outcome=spec-gap)."
+          ]
+        },
+        {
+          "id": "additive-test-validation",
+          "status": "passed",
+          "assertions": [
+            "Additive test tests/unitLedger.doppelganger.test.ts verified against unmodified source (green)."
+          ]
+        }
+      ],
+      "evidenceRefs": {
+        "checkpoint": [
+          "runs/verified-nightshift-6h/checkpoint.json"
+        ],
+        "events": [
+          "runs/verified-nightshift-6h/events.jsonl"
+        ]
+      },
+      "metrics": {
+        "fuzzIterationsCompleted": 1,
+        "contaminationScore": 0.1162,
+        "sourceEdits": 0
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "7055e2e29f45229727adc92b5ab287864086cffd446345667f91ed125b237139"
+      }
+    },
+    "tags": [
+      "proof-receipt",
+      "omega-evidence-proof/v0",
+      "doppelganger-module-audit",
+      "passed",
+      "spec-gap",
+      "src/unitLedger.ts",
+      "verified-nightshift-6h"
+    ]
+  },
+  {
+    "id": "opr-8c57cd6d82a0fe27",
+    "protocol": "omega-evidence-proof/v0",
+    "status": "passed",
+    "passed": true,
+    "surface": "doppelganger-nightshift-release-gate",
+    "source": "doppelganger-nightshift-gatekeeper",
+    "generatedAt": "2026-12-19T04:46:57.622Z",
+    "createdAt": "2026-12-19T04:46:57.645Z",
+    "fingerprint": "8c57cd6d82a0fe2729209a89d3e88c4f808724bd0057ef53e04a288974e03418",
+    "summary": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "doppelganger-nightshift-release-gate",
+      "generatedAt": "2026-12-19T04:46:57.622Z",
+      "checks": 4,
+      "failedChecks": 0,
+      "warningChecks": 0,
+      "skippedChecks": 0,
+      "summary": "omega-evidence-proof/v0 status=passed surface=doppelganger-nightshift-release-gate subject=shift-run:verified-nightshift-6h checks=4",
+      "integrity": "verified"
+    },
+    "receipt": {
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "generatedAt": "2026-12-19T04:46:57.622Z",
+      "surface": "doppelganger-nightshift-release-gate",
+      "subject": {
+        "kind": "shift-run",
+        "id": "verified-nightshift-6h",
+        "ref": "corekit-ts@local-snapshot"
+      },
+      "checks": [
+        {
+          "id": "modules-audited",
+          "status": "passed",
+          "assertions": [
+            "Audited 6/6 modules across 72 cycle(s)."
+          ]
+        },
+        {
+          "id": "zero-production-source-edits",
+          "status": "passed",
+          "assertions": [
+            "Zero production src/ files modified; clean-room twins discarded after fuzzing."
+          ]
+        },
+        {
+          "id": "crash-safe-checkpointing",
+          "status": "passed",
+          "assertions": [
+            "Atomic checkpoint.json + events.jsonl persisted cleanly (0 crash recoveries handled with 0 repeated modules)."
+          ]
+        },
+        {
+          "id": "sonar-quality-gate",
+          "status": "passed",
+          "assertions": [
+            "Sonar gate status: ADVISORY_LOCAL."
+          ]
+        }
+      ],
+      "evidenceRefs": {
+        "checkpoint": [
+          "runs/verified-nightshift-6h/checkpoint.json"
+        ],
+        "events": [
+          "runs/verified-nightshift-6h/events.jsonl"
+        ],
+        "report": [
+          "runs/verified-nightshift-6h/morning-report.html"
+        ]
+      },
+      "metrics": {
+        "modulesAudited": 6,
+        "totalFuzzCasesExecuted": 6780,
+        "shiftCyclesCompleted": 72,
+        "crashRecoveryCount": 0,
+        "sourceEdits": 0
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest": "f237f5fb064ad64598de20c07028c338929eb0eafcf6ad7d43bf5484ef013a48"
+      }
+    },
+    "tags": [
+      "proof-receipt",
+      "omega-evidence-proof/v0",
+      "doppelganger-nightshift-release-gate",
+      "passed",
+      "shift-complete",
+      "verified-nightshift-6h",
+      "corekit-ts"
+    ]
+  }
+]
