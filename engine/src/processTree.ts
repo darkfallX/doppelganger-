@@ -21,7 +21,9 @@ export function killProcessTree(pid: number): boolean {
 
   if (process.platform === "win32") {
     try {
-      execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], {
+      const systemRoot = process.env.SystemRoot || "C:\\Windows";
+      const taskkillBin = path.join(systemRoot, "System32", "taskkill.exe");
+      execFileSync(taskkillBin, ["/PID", String(pid), "/T", "/F"], {
         stdio: "ignore",
         windowsHide: true,
         timeout: 5000,

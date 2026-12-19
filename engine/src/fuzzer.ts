@@ -1,4 +1,5 @@
 import { execFile, spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -269,7 +270,7 @@ export async function evaluateDeterministically(
     new Promise<{ ok: boolean; out: string }>((resolve) => {
       const tmpEval = path.join(
         os.tmpdir(),
-        `doppelganger-eval-${process.pid}-${Math.random().toString(16).slice(2)}.mjs`
+        `doppelganger-eval-${process.pid}-${crypto.randomBytes(6).toString("hex")}.mjs`
       );
       fs.writeFileSync(tmpEval, script, "utf8");
       execFile(

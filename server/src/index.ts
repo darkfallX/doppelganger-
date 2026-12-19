@@ -8,7 +8,7 @@ import { buildStandaloneMorningReportHtml } from "../../engine/src/reportHtml.js
 import { getDriverAvailability } from "../../engine/src/drivers.js";
 import { evaluateCustomInputPair } from "../../engine/src/fuzzer.js";
 import { applyHumanDecisionToCase } from "../../engine/src/omegaPipeline.js";
-import { scoutTargetModules } from "../../engine/src/scout.js";
+import { resolveGitBinary, scoutTargetModules } from "../../engine/src/scout.js";
 import { computeHeadlineSummary } from "../../engine/src/types.js";
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
@@ -345,9 +345,14 @@ const server = http.createServer(async (req, res) => {
         const [, owner, repoName] = ghMatch;
         fs.mkdirSync(TARGET_REPOS_DIR, { recursive: true });
         const cloneDir = path.join(TARGET_REPOS_DIR, `${owner}-${repoName}`);
+        const gitBin = resolveGitBinary();
+        if (!gitBin) {
+          sendJson(res, 500, { error: "Git executable not found in standard system directories." });
+          return;
+        }
         if (!fs.existsSync(cloneDir)) {
           execFileSync(
-            "git",
+            gitBin,
             ["clone", "--depth", "1", `https://github.com/${owner}/${repoName}.git`, cloneDir],
             {
               stdio: "ignore",
@@ -357,7 +362,7 @@ const server = http.createServer(async (req, res) => {
           );
         } else {
           try {
-            execFileSync("git", ["pull", "--ff-only"], {
+            execFileSync(gitBin, ["pull", "--ff-only"], {
               cwd: cloneDir,
               stdio: "ignore",
               windowsHide: true,

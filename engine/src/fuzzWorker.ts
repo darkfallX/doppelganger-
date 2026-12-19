@@ -37,7 +37,7 @@ function stableSerialize(value: unknown): string {
     if (Array.isArray(value)) {
       return `[${value.map((v) => stableSerialize(v)).join(",")}]`;
     }
-    const keys = Object.keys(value as Record<string, unknown>).sort();
+    const keys = Object.keys(value as Record<string, unknown>).sort((a, b) => a.localeCompare(b, "en"));
     return `{${keys
       .map((k) => `${JSON.stringify(k)}:${stableSerialize((value as Record<string, unknown>)[k])}`)
       .join(",")}}`;

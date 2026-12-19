@@ -33,10 +33,27 @@ function walkFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+export function resolveGitBinary(): string | null {
+  const candidates =
+    process.platform === "win32"
+      ? [
+          path.join(process.env.ProgramFiles || "C:\\Program Files", "Git", "cmd", "git.exe"),
+          path.join(process.env.ProgramFiles || "C:\\Program Files", "Git", "bin", "git.exe"),
+          path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Git", "cmd", "git.exe"),
+        ]
+      : ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 function tryGitOutput(repoPath: string, args: string[]): string | null {
   if (!fs.existsSync(path.join(repoPath, ".git"))) return null;
+  const gitBin = resolveGitBinary();
+  if (!gitBin) return null;
   try {
-    return execFileSync("git", args, {
+    return execFileSync(gitBin, args, {
       cwd: repoPath,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
