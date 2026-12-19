@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build:static",
+  "outputDirectory": "dist/web",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/static-runs/(.*)", "destination": "/static-runs/$1" },
+    { "source": "/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
