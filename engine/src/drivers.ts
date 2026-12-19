@@ -163,6 +163,10 @@ function extractTsCodeFromText(raw: string): string {
   return text.trim() + "\n";
 }
 
+export function computeRetryJitterMs(maxMs: number): number {
+  return crypto.randomInt(0, Math.max(1, maxMs));
+}
+
 async function runTirionHeadless(req: PromptDriverRequest, tirionBin: string): Promise<PromptDriverResponse> {
   if (tirionUnconfiguredInProcess) {
     throw new Error("tirion provider credentials not configured in this session (failing over immediately)");
@@ -307,7 +311,7 @@ async function runTirionHeadless(req: PromptDriverRequest, tirionBin: string): P
             combinedErr
           ));
       if (!isTransient) break;
-      const jitter = crypto.randomInt(0, 1500);
+      const jitter = computeRetryJitterMs(1500);
       await new Promise((res) => setTimeout(res, retryDelaysMs[r] + jitter));
       attempt = await executeAttempt();
     }
@@ -380,7 +384,7 @@ async function fetchWithBackoff(url: string, init: RequestInit, retries = 4): Pr
       const resp = await fetch(url, { ...init, signal: controller.signal });
       clearTimeout(timeout);
       if (resp.status === 429 || resp.status >= 500) {
-        const delayMs = Math.min(45_000, 2_000 * Math.pow(2, attempt)) + crypto.randomInt(0, 1_000);
+        const delayMs = Math.min(45_000, 2_000 * Math.pow(2, attempt)) + computeRetryJitterMs(1_000);
         await new Promise((r) => setTimeout(r, delayMs));
         attempt++;
         continue;
@@ -388,7 +392,7 @@ async function fetchWithBackoff(url: string, init: RequestInit, retries = 4): Pr
       return resp;
     } catch (err) {
       lastErr = err;
-      const delayMs = Math.min(45_000, 2_000 * Math.pow(2, attempt)) + crypto.randomInt(0, 1_000);
+      const delayMs = Math.min(45_000, 2_000 * Math.pow(2, attempt)) + computeRetryJitterMs(1_000);
       await new Promise((r) => setTimeout(r, delayMs));
       attempt++;
     }

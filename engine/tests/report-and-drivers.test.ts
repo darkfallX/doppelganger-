@@ -9,10 +9,12 @@ import type { OmegaProofReceiptRecord } from "@future-agi/omega-core/proof-recei
 import { describe, expect, it } from "vitest";
 import { readAuditEvents, readCheckpoint } from "../src/checkpoint.js";
 import {
+  computeRetryJitterMs,
   getDriverAvailability,
   invokeCodeDriver,
   parseTirionResultJson,
 } from "../src/drivers.js";
+import { resolveGitBinary } from "../src/scout.js";
 import { evaluateCustomInputPair } from "../src/fuzzer.js";
 import { applyHumanDecisionToCase, runDoppelgangerShift } from "../src/omegaPipeline.js";
 import { buildStandaloneMorningReportHtml } from "../src/reportHtml.js";
@@ -48,6 +50,15 @@ describe("Morning Report HTML, Tirion Driver & Omega Proof Receipts", () => {
     expect(parsed.outcome).toBe("completed");
     expect(parsed.finalText).toContain("export function slugify");
     expect(parsed.usageSummary).toContain("input_tokens");
+  });
+
+  it("computes bounded crypto retry jitter and resolves absolute git binary path", () => {
+    const jitter = computeRetryJitterMs(1000);
+    expect(jitter).toBeGreaterThanOrEqual(0);
+    expect(jitter).toBeLessThan(1000);
+    const gitBin = resolveGitBinary();
+    expect(gitBin).toBeTruthy();
+    expect(path.isAbsolute(gitBin!)).toBe(true);
   });
 
   it("synthesizes clean-room Twin deterministically from .d.ts + tests when offline", async () => {
