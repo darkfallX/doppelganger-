@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { extractPublicContractStubs, type ExportedSymbolSignature } from "./canary.js";
+import { makeRunTempTag } from "./processTree.js";
 
 export interface SealedWorkspace {
   sealDir: string;
@@ -82,10 +83,14 @@ export function sealModuleWorkspace(options: {
   originalSource: string;
   testSource: string;
   repoName: string;
+  runId?: string;
   variant?: "primary" | "secondary";
 }): SealedWorkspace {
   const variant = options.variant ?? "primary";
-  const sealDir = fs.mkdtempSync(path.join(os.tmpdir(), "doppelganger-seal-"));
+  const prefix = options.runId
+    ? `doppelganger-seal-${makeRunTempTag(options.runId)}-`
+    : "doppelganger-seal-";
+  const sealDir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   const packageAlias = variant === "primary" ? "cleanroom-specimen" : "cleanroom-alt";
   const moduleBaseName = path.basename(options.moduleId, path.extname(options.moduleId));
 

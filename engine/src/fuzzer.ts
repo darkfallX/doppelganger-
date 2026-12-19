@@ -12,28 +12,61 @@ export interface TwinTestCheckResult {
   passed: boolean;
   output: string;
   passedCount: number;
+  failedCount: number;
   totalCount: number;
+  infraError: boolean;
 }
 
-function parseVitestCounts(output: string): { passedCount: number; totalCount: number } {
+/**
+ * Minimal scrubbed environment for executing untrusted target/twin code.
+ * Strips all host API keys, tokens, and Vitest runner vars so untrusted code
+ * can never read GEMINI_API_KEY, SONAR_TOKEN, GITHUB_TOKEN, or user secrets.
+ */
+export function buildSandboxedEnv(): NodeJS.ProcessEnv {
+  const safe: NodeJS.ProcessEnv = {
+    TZ: "UTC",
+    LC_ALL: "C",
+    FORCE_COLOR: "0",
+    NO_COLOR: "1",
+  };
+  const allowKeys = ["PATH", "Path", "SystemRoot", "ComSpec", "TEMP", "TMP", "TMPDIR"];
+  for (const key of allowKeys) {
+    if (process.env[key]) safe[key] = process.env[key];
+  }
+  return safe;
+}
+
+function parseVitestCounts(output: string): {
+  passedCount: number;
+  failedCount: number;
+  totalCount: number;
+  infraError: boolean;
+} {
   const clean = output.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
-  const m = /Tests\s+(?:(\d+)\s+failed\s*\|\s*)?(\d+)\s+passed\s*\((\d+)\)/i.exec(clean);
-  if (m) {
-    return {
-      passedCount: Number.parseInt(m[2], 10) || 0,
-      totalCount: Number.parseInt(m[3], 10) || 0,
-    };
+  for (const line of clean.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("Tests ")) continue;
+    const parenIdx = trimmed.lastIndexOf("(");
+    if (parenIdx < 0 || !trimmed.endsWith(")")) continue;
+    const totalCount = Number.parseInt(trimmed.slice(parenIdx + 1, -1), 10) || 0;
+    const body = trimmed.slice(6, parenIdx);
+    const passedMatch = /(\d+) passed/i.exec(body);
+    const expectedFailMatch = /(\d+) expected fail/i.exec(body);
+    const failedMatch = /(\d+) failed/i.exec(body);
+    const passedCount =
+      (passedMatch ? Number.parseInt(passedMatch[1], 10) || 0 : 0) +
+      (expectedFailMatch ? Number.parseInt(expectedFailMatch[1], 10) || 0 : 0);
+    const failedCount = failedMatch ? Number.parseInt(failedMatch[1], 10) || 0 : 0;
+    if (totalCount > 0 && passedCount + failedCount > 0) {
+      return { passedCount, failedCount, totalCount, infraError: false };
+    }
   }
-  const failOnly = /Tests\s+(\d+)\s+failed\s*\((\d+)\)/i.exec(clean);
-  if (failOnly) {
-    return { passedCount: 0, totalCount: Number.parseInt(failOnly[2], 10) || 0 };
-  }
-  return { passedCount: 0, totalCount: 0 };
+  return { passedCount: 0, failedCount: 0, totalCount: 0, infraError: true };
 }
 
 /**
  * Execute the Sealer's package-renamed test suite against the Twin inside `sealDir`
- * using Vitest rooted at PROJECT_ROOT (so zero `node_modules/` ever enters `sealDir`).
+ * using Vitest rooted at PROJECT_ROOT with a scrubbed, secret-free environment.
  */
 export async function runSealedTwinUnitTests(
   renamedTestPath: string,
@@ -43,11 +76,6 @@ export async function runSealedTwinUnitTests(
   const vitestEntry = path.resolve(PROJECT_ROOT, "node_modules/vitest/vitest.mjs");
   const sealRoot = path.dirname(renamedTestPath);
   const normalizedTarget = path.basename(renamedTestPath);
-
-  const cleanEnv: NodeJS.ProcessEnv = { ...process.env };
-  for (const key of Object.keys(cleanEnv)) {
-    if (key.startsWith("VITEST")) delete cleanEnv[key];
-  }
 
   return await new Promise<TwinTestCheckResult>((resolve) => {
     const child = spawn(
@@ -65,13 +93,7 @@ export async function runSealedTwinUnitTests(
         cwd: PROJECT_ROOT,
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true,
-        env: {
-          ...cleanEnv,
-          TZ: "UTC",
-          LC_ALL: "C",
-          FORCE_COLOR: "0",
-          NO_COLOR: "1",
-        },
+        env: buildSandboxedEnv(),
       }
     );
 
@@ -92,18 +114,31 @@ export async function runSealedTwinUnitTests(
         // ignore
       }
       if (child.pid) onExitPid?.(child.pid);
-      resolve({ passed: false, output: `${out}\nTimed out after 30s`, passedCount: 0, totalCount: 0 });
+      resolve({
+        passed: false,
+        output: `${out}\nTimed out after 30s`,
+        passedCount: 0,
+        failedCount: 0,
+        totalCount: 0,
+        infraError: true,
+      });
     }, 30_000);
 
     child.on("close", (code) => {
       clearTimeout(timer);
       if (child.pid) onExitPid?.(child.pid);
       const counts = parseVitestCounts(out);
+      const infraError =
+        counts.infraError ||
+        (code !== 0 && counts.failedCount === 0) ||
+        /Timed out after|SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND|Transform failed/i.test(out);
       resolve({
-        passed: code === 0,
+        passed: code === 0 && counts.totalCount > 0 && counts.failedCount === 0 && !infraError,
         output: out.slice(-2000),
         passedCount: counts.passedCount,
+        failedCount: counts.failedCount,
         totalCount: counts.totalCount,
+        infraError,
       });
     });
   });
@@ -145,6 +180,7 @@ export async function runDifferentialFuzzWorker(options: {
     let settled = false;
     const worker = new Worker(workerFile, {
       execArgv: [],
+      env: buildSandboxedEnv(),
       workerData: {
         moduleId: options.moduleId,
         originalPath: options.originalPath,
@@ -230,15 +266,42 @@ export async function runDifferentialFuzzWorker(options: {
   });
 }
 
+export function serializeJsValueLiteral(value: unknown): string {
+  if (value === undefined) return "undefined";
+  if (typeof value === "number") {
+    if (Number.isNaN(value)) return "Number.NaN";
+    if (value === Infinity) return "Number.POSITIVE_INFINITY";
+    if (value === -Infinity) return "Number.NEGATIVE_INFINITY";
+    if (Object.is(value, -0)) return "-0";
+    return String(value);
+  }
+  if (typeof value === "boolean" || value === null) return String(value);
+  if (typeof value === "string") return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => serializeJsValueLiteral(item)).join(", ")}]`;
+  }
+  if (typeof value === "object") {
+    const entries = Object.keys(value as Record<string, unknown>)
+      .sort((a, b) => a.localeCompare(b, "en"))
+      .map(
+        (k) => `${JSON.stringify(k)}: ${serializeJsValueLiteral((value as Record<string, unknown>)[k])}`
+      );
+    return `{ ${entries.join(", ")} }`;
+  }
+  return "undefined";
+}
+
 /**
- * Evaluate a single module function call twice inside a clean deterministic subprocess
- * under `TZ=UTC` and `LC_ALL=C` to filter flaky timing/locale behavior.
+ * Evaluate a single module function call twice inside a clean Node 22 `--permission`
+ * sandboxed subprocess under fixed `TZ=UTC` and `LC_ALL=C` (read-only allowlist for the
+ * single module + eval script, zero write/child-process/worker permissions, scrubbed env).
  */
 export async function evaluateDeterministically(
   moduleAbsPath: string,
   functionName: string,
   args: unknown[]
 ): Promise<{ deterministic: boolean; result: string }> {
+  const argsLiteral = serializeJsValueLiteral(args);
   const script = `
     import fs from "node:fs";
     import { stripTypeScriptTypes } from "node:module";
@@ -247,13 +310,13 @@ export async function evaluateDeterministically(
     const dataUrl = "data:text/javascript;base64," + Buffer.from(js, "utf8").toString("base64");
     const mod = await import(dataUrl);
     const fn = mod[${JSON.stringify(functionName)}];
-    const args = ${JSON.stringify(args)};
+    const args = ${argsLiteral};
     function ser(v) {
       if (v === undefined) return "undefined";
       if (typeof v === "number") return Number.isNaN(v) ? "NaN" : Object.is(v, -0) ? "0" : String(v);
       if (v && typeof v === "object") {
         if (Array.isArray(v)) return "[" + v.map(ser).join(",") + "]";
-        return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + ser(v[k])).join(",") + "}";
+        return "{" + Object.keys(v).sort((a, b) => a.localeCompare(b, "en")).map((k) => JSON.stringify(k) + ":" + ser(v[k])).join(",") + "}";
       }
       return JSON.stringify(v);
     }
@@ -273,14 +336,21 @@ export async function evaluateDeterministically(
         `doppelganger-eval-${process.pid}-${crypto.randomBytes(6).toString("hex")}.mjs`
       );
       fs.writeFileSync(tmpEval, script, "utf8");
+      const resolvedMod = path.resolve(moduleAbsPath);
+      const resolvedEval = path.resolve(tmpEval);
       execFile(
         process.execPath,
-        [tmpEval],
+        [
+          "--permission",
+          `--allow-fs-read=${resolvedMod}`,
+          `--allow-fs-read=${resolvedEval}`,
+          resolvedEval,
+        ],
         {
-          cwd: PROJECT_ROOT,
+          cwd: os.tmpdir(),
           windowsHide: true,
           timeout: 10_000,
-          env: { ...process.env, TZ: "UTC", LC_ALL: "C" },
+          env: buildSandboxedEnv(),
         },
         (_err, stdout) => {
           try {
@@ -373,24 +443,32 @@ export async function runDifferentialKillingProof(options: {
     // Convert `it.fails(` to `it(` when measuring raw behavioural discrimination against Original vs Twin
     const normalizedAssertTest = options.testCode.replace(/\bit\.fails\s*\(/g, "it(");
 
-    const runAgainst = async (targetPath: string): Promise<boolean> => {
+    const runAgainst = async (targetPath: string, suffix: string): Promise<TwinTestCheckResult> => {
       const targetUrl = pathToFileURL(targetPath).href;
       const rewritten = normalizedAssertTest.replace(
         new RegExp(`(["'])\\.\\.\\/src\\/${options.moduleBaseName}(?:\\.[cm]?[jt]s)?\\1`, "g"),
         JSON.stringify(targetUrl)
       );
-      const testFile = path.join(verifyDir, `${options.moduleBaseName}.discriminate.test.ts`);
+      const testFile = path.join(verifyDir, `${options.moduleBaseName}.${suffix}.discriminate.test.ts`);
       fs.writeFileSync(testFile, rewritten, "utf8");
-      const res = await runSealedTwinUnitTests(testFile, options.onSpawnPid, options.onExitPid);
-      return res.passed;
+      return await runSealedTwinUnitTests(testFile, options.onSpawnPid, options.onExitPid);
     };
 
-    const origPassed = await runAgainst(options.originalAbsPath);
-    const twinPassed = await runAgainst(twinPath);
+    const [origRes, twinRes] = await Promise.all([
+      runAgainst(options.originalAbsPath, "orig"),
+      runAgainst(twinPath, "twin"),
+    ]);
 
-    const passesIntended = options.intendedTarget === "original" ? origPassed : twinPassed;
-    const rivalPassed = rivalTarget === "original" ? origPassed : twinPassed;
-    const killsRival = !rivalPassed;
+    const intendedRes = options.intendedTarget === "original" ? origRes : twinRes;
+    const rivalRes = rivalTarget === "original" ? origRes : twinRes;
+
+    // Strict Differential Killing Proof:
+    // - Intended target must cleanly pass >= 1 test with zero infrastructure/import errors.
+    // - Rival target must fail >= 1 test assertion cleanly (never counting timeouts/syntax/import crashes as a kill!).
+    const passesIntended =
+      intendedRes.passed && intendedRes.passedCount >= 1 && !intendedRes.infraError;
+    const killsRival =
+      !rivalRes.passed && rivalRes.failedCount >= 1 && !rivalRes.infraError;
 
     return {
       intendedTarget: options.intendedTarget,
@@ -400,8 +478,10 @@ export async function runDifferentialKillingProof(options: {
       verifiedAt: new Date().toISOString(),
       summary:
         passesIntended && killsRival
-          ? `Discriminating test verified: passes ${options.intendedTarget} and kills ${rivalTarget}.`
-          : `Verification result: intended (${options.intendedTarget}) ${passesIntended ? "passed" : "failed"}, rival (${rivalTarget}) ${killsRival ? "killed" : "survived"}.`,
+          ? `Discriminating test verified: passes ${options.intendedTarget} (${intendedRes.passedCount}/${intendedRes.totalCount}) and kills ${rivalTarget} (${rivalRes.failedCount} assertion failure).`
+          : intendedRes.infraError || rivalRes.infraError
+            ? `Verification aborted due to execution/infrastructure error (intended infraError=${intendedRes.infraError}, rival infraError=${rivalRes.infraError}).`
+            : `Verification result: intended (${options.intendedTarget}) ${passesIntended ? "passed" : "failed"}, rival (${rivalTarget}) ${killsRival ? "killed" : "survived"}.`,
     };
   } finally {
     try {

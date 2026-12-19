@@ -8,7 +8,11 @@ import { buildStandaloneMorningReportHtml } from "../../engine/src/reportHtml.js
 import { getDriverAvailability } from "../../engine/src/drivers.js";
 import { evaluateCustomInputPair } from "../../engine/src/fuzzer.js";
 import { applyHumanDecisionToCase } from "../../engine/src/omegaPipeline.js";
-import { resolveGitBinary, scoutTargetModules } from "../../engine/src/scout.js";
+import {
+  resolveGitBinary,
+  resolvePortableRepoPath,
+  scoutTargetModules,
+} from "../../engine/src/scout.js";
 import { computeHeadlineSummary } from "../../engine/src/types.js";
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
@@ -17,7 +21,48 @@ loadLocalEnv(PROJECT_ROOT);
 const PORT = getIntEnv("DOPPELGANGER_PORT", 4173);
 const RUNS_ROOT = path.resolve(PROJECT_ROOT, process.env.DOPPELGANGER_RUNS_DIR || "runs");
 const DIST_WEB = path.resolve(PROJECT_ROOT, "dist/web");
+const FIXTURES_DIR = path.resolve(PROJECT_ROOT, "fixtures");
 const TARGET_REPOS_DIR = path.resolve(PROJECT_ROOT, "target-repos");
+
+function isPathWithin(baseDir: string, candidate: string): boolean {
+  const rel = path.relative(baseDir, candidate);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+/**
+ * Protect localhost mutation endpoints against DNS rebinding, cross-site CSRF,
+ * and unauthorized execution when DOPPELGANGER_API_TOKEN is configured.
+ */
+function verifyLocalMutationRequest(req: http.IncomingMessage): string | null {
+  const host = (req.headers.host || "").toLowerCase();
+  const allowedHosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`, "127.0.0.1", "localhost"]);
+  if (!allowedHosts.has(host)) {
+    return "Blocked request with non-localhost Host header.";
+  }
+
+  const origin = req.headers.origin;
+  if (origin) {
+    try {
+      const parsed = new URL(origin);
+      const isLocalOrigin = parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
+      if (!isLocalOrigin || (parsed.port && parsed.port !== String(PORT))) {
+        return "Blocked cross-origin mutation request.";
+      }
+    } catch {
+      return "Blocked request with malformed Origin header.";
+    }
+  }
+
+  const requiredToken = process.env.DOPPELGANGER_API_TOKEN?.trim();
+  if (requiredToken) {
+    const auth = req.headers.authorization || "";
+    if (auth !== `Bearer ${requiredToken}`) {
+      return "Unauthorized: valid Authorization Bearer token required.";
+    }
+  }
+
+  return null;
+}
 
 const MIME_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -81,6 +126,14 @@ function spawnShiftProcess(options: {
 const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const pathname = reqUrl.pathname;
+
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const authErr = verifyLocalMutationRequest(req);
+    if (authErr) {
+      sendJson(res, authErr.startsWith("Unauthorized") ? 401 : 403, { error: authErr });
+      return;
+    }
+  }
 
   if (req.method === "GET" && pathname === "/api/health") {
     const avail = getDriverAvailability();
@@ -170,8 +223,13 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const args = Array.isArray(body.args) ? body.args : [];
-      const origAbs = path.resolve(checkpoint.repoPath, mod.moduleId);
-      if (!fs.existsSync(origAbs)) {
+      const resolvedRepoRoot = resolvePortableRepoPath(
+        PROJECT_ROOT,
+        checkpoint.repoPath,
+        checkpoint.repoName
+      );
+      const origAbs = path.resolve(resolvedRepoRoot, mod.moduleId);
+      if (!isPathWithin(resolvedRepoRoot, origAbs) || !fs.existsSync(origAbs)) {
         sendJson(res, 404, { error: `Original module path not found on disk: ${mod.moduleId}` });
         return;
       }
@@ -330,6 +388,13 @@ const server = http.createServer(async (req, res) => {
           ? body.repo
           : process.env.DOPPELGANGER_TARGET_REPO || "fixtures/corekit-ts"
       );
+
+      if (!isPathWithin(FIXTURES_DIR, targetRepoPath) && !isPathWithin(TARGET_REPOS_DIR, targetRepoPath)) {
+        sendJson(res, 403, {
+          error: "Local repository paths are restricted to fixtures/ and target-repos/.",
+        });
+        return;
+      }
 
       if (body.repoUrl && typeof body.repoUrl === "string" && body.repoUrl.trim()) {
         const cleaned = body.repoUrl.trim();

@@ -55,14 +55,28 @@ export function killProcessTree(pid: number): boolean {
   }
 }
 
+export function makeRunTempTag(runId?: string): string {
+  const cleaned = (runId || "default").replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 32);
+  return cleaned || "default";
+}
+
 /**
- * Clean up all recorded stray child PIDs and any orphaned Doppelganger staging/seal directories.
+ * Clean up all recorded stray child PIDs and any orphaned Doppelganger staging/seal directories
+ * scoped strictly to the owning runId (or aged beyond `staleAgeMs`) so concurrent runs
+ * never delete each other's active workspaces.
  */
 export function cleanupOrphanedArtifacts(
   recordedPids: number[],
   activeStagingDir: string | null,
-  maxAgeMs = 0
+  options?: number | { runId?: string; maxAgeMs?: number }
 ): { terminatedPids: number[]; cleanedStagingDirs: string[] } {
+  const runId = typeof options === "object" ? options.runId : undefined;
+  // Default minimum age of 1 hour when sweeping unscoped directories so active parallel runs are never harmed.
+  const maxAgeMs =
+    typeof options === "number"
+      ? options
+      : options?.maxAgeMs ?? (runId ? 0 : 3_600_000);
+
   const terminatedPids: number[] = [];
   for (const pid of recordedPids) {
     if (killProcessTree(pid)) {
@@ -76,20 +90,28 @@ export function cleanupOrphanedArtifacts(
     candidates.add(activeStagingDir);
   }
 
+  const runPrefixSeal = runId ? `doppelganger-seal-${makeRunTempTag(runId)}-` : null;
+  const runPrefixStage = runId ? `doppelganger-stage-${makeRunTempTag(runId)}-` : null;
+
   const tmpRoot = os.tmpdir();
   try {
     for (const entry of fs.readdirSync(tmpRoot, { withFileTypes: true })) {
-      if (
-        entry.isDirectory() &&
-        (entry.name.startsWith("doppelganger-seal-") || entry.name.startsWith("doppelganger-stage-"))
-      ) {
-        const fullPath = path.join(tmpRoot, entry.name);
-        if (maxAgeMs > 0) {
-          const stat = fs.statSync(fullPath);
-          if (Date.now() - stat.mtimeMs < maxAgeMs) continue;
-        }
-        candidates.add(fullPath);
+      if (!entry.isDirectory()) continue;
+      const matchesScoped =
+        runPrefixSeal !== null &&
+        (entry.name.startsWith(runPrefixSeal) || entry.name.startsWith(runPrefixStage!));
+      const matchesLegacy =
+        runPrefixSeal === null &&
+        (entry.name.startsWith("doppelganger-seal-") || entry.name.startsWith("doppelganger-stage-"));
+
+      if (!matchesScoped && !matchesLegacy) continue;
+
+      const fullPath = path.join(tmpRoot, entry.name);
+      if (maxAgeMs > 0) {
+        const stat = fs.statSync(fullPath);
+        if (Date.now() - stat.mtimeMs < maxAgeMs) continue;
       }
+      candidates.add(fullPath);
     }
   } catch {
     // Ignore tmpdir listing failures

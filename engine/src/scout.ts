@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -42,6 +43,74 @@ export function resolveGitBinary(
 ): string | null {
   const list = platform === "win32" ? GIT_CANDIDATES_WIN : GIT_CANDIDATES_POSIX;
   return list.find((candidate) => existsFn(candidate)) ?? null;
+}
+
+/**
+ * Resolve a checkpoint's stored `repoPath` portably across Windows, macOS, and Linux
+ * even when the checkpoint was produced on a different machine's filesystem.
+ */
+export function resolvePortableRepoPath(
+  projectRoot: string,
+  storedRepoPath: string,
+  repoName?: string
+): string {
+  const normalizedStored = storedRepoPath.replace(/\\/g, "/");
+  // 1. Relative path stored directly (preferred portable format)
+  if (!path.isAbsolute(storedRepoPath) && !/^[A-Za-z]:\//.test(normalizedStored)) {
+    const relCandidate = path.resolve(projectRoot, normalizedStored);
+    if (fs.existsSync(relCandidate)) return relCandidate;
+  }
+  // 2. Exact path exists on current host
+  if (fs.existsSync(storedRepoPath)) return path.resolve(storedRepoPath);
+  // 3. Extract trailing fixtures/<name> or target-repos/<name> suffix from another host's absolute path
+  const subMatch = /(?:^|\/)((?:fixtures|target-repos)\/[A-Za-z0-9._-]+)\/?$/.exec(normalizedStored);
+  if (subMatch) {
+    const candidate = path.resolve(projectRoot, subMatch[1]);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  // 4. Fallback by repoName inside fixtures/ or target-repos/
+  if (repoName) {
+    for (const base of ["fixtures", "target-repos"]) {
+      const candidate = path.resolve(projectRoot, base, repoName);
+      if (fs.existsSync(candidate)) return candidate;
+    }
+    if (repoName === "strata-utils") {
+      const targetLib = path.resolve(projectRoot, "fixtures", "target-lib");
+      if (fs.existsSync(targetLib)) return targetLib;
+    }
+  }
+  return path.resolve(projectRoot, normalizedStored);
+}
+
+/**
+ * Compute a deterministic SHA-256 hash manifest over all TypeScript/JavaScript source files
+ * under `src/` (excluding tests) so Gatekeeper can cryptographically verify 0 production edits.
+ */
+export function computeSourceTreeManifest(repoPath: string): {
+  fileCount: number;
+  manifestSha256: string;
+  fileHashes: Record<string, string>;
+} {
+  const absRepo = path.resolve(repoPath);
+  const srcRoot = fs.existsSync(path.join(absRepo, "src")) ? path.join(absRepo, "src") : absRepo;
+  const files = walkFiles(srcRoot)
+    .filter((f) => /\.(ts|tsx|mts|cts|js|mjs|cjs)$/.test(f) && !/\.(test|spec|d)\./.test(f))
+    .sort((a, b) => a.localeCompare(b, "en"));
+
+  const fileHashes: Record<string, string> = {};
+  const manifest = crypto.createHash("sha256");
+  for (const absFile of files) {
+    const rel = path.relative(absRepo, absFile).replace(/\\/g, "/");
+    const content = fs.readFileSync(absFile);
+    const digest = crypto.createHash("sha256").update(content).digest("hex");
+    fileHashes[rel] = digest;
+    manifest.update(`${rel}:${digest}\n`);
+  }
+  return {
+    fileCount: files.length,
+    manifestSha256: manifest.digest("hex"),
+    fileHashes,
+  };
 }
 
 function tryGitOutput(repoPath: string, args: string[]): string | null {
