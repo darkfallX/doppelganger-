@@ -1,0 +1,13 @@
+{
+  "name": "strata-utils",
+  "version": "1.2.0",
+  "description": "Deterministic pure-TypeScript utility library (Night Shift Doppelganger audit target)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}

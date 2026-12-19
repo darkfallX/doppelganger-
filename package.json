@@ -1,0 +1,47 @@
+{
+  "name": "doppelganger",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Night Shift Clean-Room Differential Specification Auditor built with Future AGI Omega + Sonar Tirion + SonarQube Cloud",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "shift": "tsx engine/src/cli.ts",
+    "shift:full": "tsx engine/src/cli.ts --mode=full",
+    "shift:nightly": "tsx engine/src/cli.ts --mode=nightly",
+    "shift:6h": "tsx engine/src/cli.ts --mode=full --duration-hours=6 --poll-minutes=5",
+    "shift:resume": "tsx engine/src/cli.ts --resume",
+    "server": "tsx server/src/index.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "build:static": "vite build && tsx engine/src/exportStatic.ts",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsx engine/src/lint.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.5.0",
+    "@future-agi/omega-memory": "^1.5.0",
+    "@future-agi/omega-sdk": "^1.5.0",
+    "animejs": "^5.1.0",
+    "fast-check": "^5.0.1",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

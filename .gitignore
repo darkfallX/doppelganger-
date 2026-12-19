@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Environment secrets (NEVER commit .env)
+.env
+.env.local
+.env.*.local
+
+# Runtime telemetry & temporary target clones (keep sample & verified 6h nightshift proof)
+runs/*/
+!runs/sample-inspection/
+!runs/verified-nightshift-6h/
+target-repos/
+*.log
+*.tmp
+
+# Internal planning / production-only notes (kept local, never published)
+BUILD-SPEC-nightshift.md
+SUBMISSION.md
+docs/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

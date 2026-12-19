@@ -1,0 +1,7 @@
+{
+  "name": "corekit-ts",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Industry-agnostic TypeScript core utilities covering dates, validation, CSV processing, natural sorting, pagination, and unit calculations."
+}
