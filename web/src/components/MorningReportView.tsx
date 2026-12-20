@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Reveal } from "./Transitions.js";
 import { CheckIcon, CopyIcon, DownloadIcon } from "./Icons.js";
 import { getModuleVerdictMeta, sanitizeUiCopy } from "../lib/verdicts.js";
 import type { HeadlineSummary, ModuleCheckpoint, ShiftCheckpoint } from "../types.js";
@@ -45,7 +46,7 @@ export function MorningReportView({
   };
 
   return (
-    <div className="pt-8 space-y-10">
+    <div className="dg-page pt-8 space-y-10">
       {/* Executive Morning Intelligence Header */}
       <section className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -65,6 +66,8 @@ export function MorningReportView({
               type="button"
               onClick={() => void copyBrief()}
               className="dg-btn dg-btn-ghost"
+              aria-live="polite"
+              data-copied={copiedBrief}
             >
               {copiedBrief ? <CheckIcon /> : <CopyIcon />}
               <span>{copiedBrief ? "Brief copied" : "Copy brief"}</span>
@@ -72,7 +75,7 @@ export function MorningReportView({
           </div>
         </div>
 
-        <div className="dg-score">
+        <Reveal as="div" className="dg-score">
           <div>
             <span className="text-xs font-semibold" style={{ color: "var(--mute)" }}>
               Existing tests passed
@@ -121,11 +124,11 @@ export function MorningReportView({
               0
             </b>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Section 1: Requires human attention */}
-      <section aria-label="Requires human attention" className="space-y-3">
+      <Reveal aria-label="Requires human attention" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="dg-section-title">Requires human decision</h2>
           <span className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
@@ -142,7 +145,8 @@ export function MorningReportView({
             attentionCases.map((mod, idx) => {
               const meta = getModuleVerdictMeta(mod);
               return (
-                <div
+                <Reveal
+                  as="div"
                   key={mod.moduleId}
                   className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   style={{
@@ -172,15 +176,15 @@ export function MorningReportView({
                   >
                     Decide & lock test
                   </button>
-                </div>
+                </Reveal>
               );
             })
           )}
         </div>
-      </section>
+      </Reveal>
 
       {/* Section 2: Verified behavioural protections */}
-      <section aria-label="Verified protections" className="space-y-3">
+      <Reveal aria-label="Verified protections" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="dg-section-title">Verified behavioural protections</h2>
           <span className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
@@ -190,7 +194,8 @@ export function MorningReportView({
 
         <div className="dg-list">
           {verifiedCases.map((mod, idx) => (
-            <button
+            <Reveal
+              as="button"
               key={mod.moduleId}
               type="button"
               onClick={() => onInspectCase(mod.moduleId)}
@@ -214,13 +219,13 @@ export function MorningReportView({
                   <span className="dg-pill dg-pill-verified">Contract verified</span>
                 )}
               </div>
-            </button>
+            </Reveal>
           ))}
         </div>
-      </section>
+      </Reveal>
 
       {/* Section 3: Autonomy, Omega Proof Receipts & SonarQube Verification */}
-      <section aria-label="Verification ledger" className="space-y-3">
+      <Reveal aria-label="Verification ledger" className="space-y-3">
         <h2 className="dg-section-title">Verification & autonomy receipts</h2>
         <div
           className="grid grid-cols-1 md:grid-cols-3 rounded-xl border overflow-hidden"
@@ -279,7 +284,7 @@ export function MorningReportView({
             </p>
           </div>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

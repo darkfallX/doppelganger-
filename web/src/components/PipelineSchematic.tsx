@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { animate } from "animejs";
+import { motion, useReducedMotion } from "motion/react";
+import { Reveal, settle } from "./Transitions.js";
 import type { AgentPhase, AuditEvent, ShiftCheckpoint } from "../types.js";
 
 export interface AgentStageSpec {
@@ -91,33 +91,18 @@ export function PipelineSchematic({
   selectedAgent,
   onSelectAgent,
 }: PipelineSchematicProps) {
-  const railRef = useRef<SVGLineElement | null>(null);
-
-  useEffect(() => {
-    if (!railRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const line = railRef.current;
-    const len = line.getTotalLength();
-    line.style.strokeDasharray = `${len}`;
-    line.style.strokeDashoffset = `${len}`;
-    const anim = animate(line, {
-      strokeDashoffset: [len, 0],
-      duration: 1100,
-      ease: "cubicBezier(0.25, 1, 0.5, 1)",
-    });
-    return () => {
-      anim.pause();
-    };
-  }, [checkpoint.runId]);
-
-  const activeStage =
-    PIPELINE_STAGES.find((s) => s.id === selectedAgent) ?? PIPELINE_STAGES[2];
+  const reduced = useReducedMotion();
+  const phaseIndex = PIPELINE_STAGES.findIndex((stage) => stage.id === checkpoint.activePhase);
+  const progress = checkpoint.status === "completed"
+    ? 1
+    : Math.max(0, phaseIndex) / (PIPELINE_STAGES.length - 1);
+  const activeStage = PIPELINE_STAGES.find((s) => s.id === selectedAgent) ?? PIPELINE_STAGES[2];
 
   const stageEvents = events.filter((e) => e.agent === activeStage.id);
   const latestEvent = stageEvents[stageEvents.length - 1];
 
   return (
-    <section aria-label="Seven-agent pipeline schematic" className="space-y-4">
+    <Reveal aria-label="Seven-agent pipeline schematic" className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="dg-section-title">Seven-agent pipeline</h2>
         <span className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
@@ -133,7 +118,7 @@ export function PipelineSchematic({
           <svg
             viewBox="0 0 980 156"
             className="w-full min-w-[780px] h-[156px] block mx-auto"
-            role="img"
+            role="group"
             aria-label="Seven-agent Omega workflow from Scout to Gatekeeper"
           >
             {/* Base connecting hairline */}
@@ -145,8 +130,10 @@ export function PipelineSchematic({
               stroke="var(--line)"
               strokeWidth="1.2"
             />
-            <line
-              ref={railRef}
+            <motion.line
+              initial={reduced ? false : { pathLength: 0 }}
+              animate={{ pathLength: progress }}
+              transition={reduced ? { duration: 0 } : { ...settle, duration: 0.65 }}
               x1="76"
               y1="44"
               x2="904"
@@ -201,7 +188,7 @@ export function PipelineSchematic({
             {PIPELINE_STAGES.map((stage, idx) => {
               const x = 15 + idx * 138;
               const isSelected = stage.id === activeStage.id;
-              const isLiveActive = checkpoint.activePhase === stage.id;
+              const isLiveActive = checkpoint.status === "running" && checkpoint.activePhase === stage.id;
               const strokeColor = isSelected
                 ? "var(--ink)"
                 : isLiveActive
@@ -212,7 +199,9 @@ export function PipelineSchematic({
                 <g
                   key={stage.id}
                   onClick={() => onSelectAgent(stage.id)}
-                  className="outline-none"
+                  className="dg-stage"
+                  aria-pressed={isSelected}
+                  aria-current={isLiveActive ? "step" : undefined}
                   style={{ cursor: "pointer" }}
                   role="button"
                   tabIndex={0}
@@ -234,6 +223,9 @@ export function PipelineSchematic({
                     stroke={strokeColor}
                     strokeWidth={isSelected ? "2" : "1"}
                   />
+                  {isLiveActive && (
+                    <circle cx={x + 61} cy="14" r="4" fill="var(--green)" stroke="var(--bg)" strokeWidth="1.5" />
+                  )}
                   <text
                     x={x + 12}
                     y={37}
@@ -271,7 +263,8 @@ export function PipelineSchematic({
 
         {/* Selected stage contract strip */}
         <div
-          className="grid grid-cols-1 md:grid-cols-3 border-t text-xs"
+          key={activeStage.id}
+          className="dg-fade grid grid-cols-1 md:grid-cols-3 border-t text-xs"
           style={{ borderColor: "var(--line-soft)", backgroundColor: "var(--panel)" }}
         >
           <div className="px-5 py-3.5 space-y-1">
@@ -306,6 +299,6 @@ export function PipelineSchematic({
           </div>
         </div>
       </div>
-    </section>
+    </Reveal>
   );
 }

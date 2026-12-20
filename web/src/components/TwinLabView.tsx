@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { animate } from "animejs";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { Disclosure, Indicator, Reveal } from "./Transitions.js";
 import {
   CheckIcon,
   LockIcon,
@@ -62,8 +62,8 @@ export function TwinLabView({
   const [evalError, setEvalError] = useState<string | null>(null);
   const [liveEval, setLiveEval] = useState<LiveEvalResult | null>(null);
 
-  const scanBarRef = useRef<HTMLDivElement | null>(null);
-  const canaryBarRef = useRef<HTMLDivElement | null>(null);
+  const evaluation = useRef<AbortController | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const activeTabRef = useRef<HTMLButtonElement | null>(null);
 
   const meta = getModuleVerdictMeta(activeMod);
@@ -71,46 +71,24 @@ export function TwinLabView({
   const canaryPct = Math.min(100, Math.round(canaryScore * 100));
   const isContaminated = canaryScore > 0.8;
 
-  // Reset custom input state whenever user switches modules
-  useEffect(() => {
+  useLayoutEffect(() => {
     setLiveEval(null);
     setEvalError(null);
-    if (activeMod?.divergingInput?.argsJson) {
-      setCustomArgsInput(activeMod.divergingInput.argsJson);
-    } else {
-      setCustomArgsInput("[]");
-    }
-    activeTabRef.current?.scrollIntoView({
-      inline: "nearest",
-      block: "nearest",
-      behavior: reducedMotion ? "instant" : "smooth",
-    });
-  }, [activeMod?.moduleId, activeMod?.divergingInput?.argsJson, reducedMotion]);
+    setIsEvaluating(false);
+    setCustomArgsInput(activeMod?.divergingInput?.argsJson ?? "[]");
+    return () => evaluation.current?.abort();
+  }, [activeMod?.moduleId, activeMod?.divergingInput?.argsJson]);
 
-  // Surgical scan sweep + canary meter animation on module change or Watch Live Demo
-  useEffect(() => {
-    if (!activeMod || reducedMotion) {
-      if (canaryBarRef.current) canaryBarRef.current.style.width = `${canaryPct}%`;
-      return;
-    }
-
-    if (scanBarRef.current) {
-      animate(scanBarRef.current, {
-        scaleX: [0, 1],
-        opacity: [1, 1, 0],
-        duration: 900,
-        ease: "cubicBezier(0.25, 1, 0.5, 1)",
-      });
-    }
-
-    if (canaryBarRef.current) {
-      animate(canaryBarRef.current, {
-        width: ["0%", `${canaryPct}%`],
-        duration: 850,
-        ease: "cubicBezier(0.25, 1, 0.5, 1)",
-      });
-    }
-  }, [activeMod?.moduleId, canaryPct, replayNonce, reducedMotion]);
+  // Keep the selected module visible without scrolling the page on mount.
+  useLayoutEffect(() => {
+    const tab = activeTabRef.current;
+    const strip = tab?.parentElement;
+    if (!tab || !strip) return;
+    const bounds = strip.getBoundingClientRect();
+    const item = tab.getBoundingClientRect();
+    const delta = Math.min(0, item.left - bounds.left) + Math.max(0, item.right - bounds.right);
+    if (delta) strip.scrollBy({ left: delta, behavior: reducedMotion ? "instant" : "smooth" });
+  }, [activeMod?.moduleId, reducedMotion]);
 
   if (!activeMod) return null;
 
@@ -122,6 +100,7 @@ export function TwinLabView({
     activeMod.displayName;
 
   const displayedArgs = liveEval?.argsJson ?? activeMod.divergingInput?.argsJson ?? "[]";
+  const comparisonKey = `${activeMod.moduleId}-${replayNonce}-${displayedArgs}`;
   const origOutput =
     liveEval?.originalResult ??
     activeMod.divergingInput?.originalResult ??
@@ -148,6 +127,7 @@ export function TwinLabView({
         : "Tests unmeasured";
 
   const handleRunCustomEval = async () => {
+    if (isEvaluating) return;
     if (isStaticMode) {
       setEvalError("Live custom input execution requires local server mode (`npm run server`).");
       return;
@@ -162,9 +142,12 @@ export function TwinLabView({
       return;
     }
 
+    const controller = new AbortController();
+    evaluation.current = controller;
     setIsEvaluating(true);
     try {
       const resp = await fetch(`/api/runs/${encodeURIComponent(checkpoint.runId)}/eval`, {
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -177,12 +160,15 @@ export function TwinLabView({
       if (!resp.ok) {
         throw new Error(data.error || "Live evaluation failed");
       }
+      if (controller.signal.aborted) return;
       setLiveEval(data);
       setReplayNonce((n) => n + 1);
     } catch (err) {
-      setEvalError(err instanceof Error ? err.message : "Could not evaluate input");
+      if (!controller.signal.aborted) {
+        setEvalError(err instanceof Error ? err.message : "Could not evaluate input");
+      }
     } finally {
-      setIsEvaluating(false);
+      if (!controller.signal.aborted) setIsEvaluating(false);
     }
   };
 
@@ -197,6 +183,12 @@ export function TwinLabView({
   };
 
   const handleWatchLiveDemo = () => {
+    evaluation.current?.abort();
+    setIsEvaluating(false);
+    const results = resultsRef.current;
+    if (results && results.getBoundingClientRect().bottom > window.innerHeight) {
+      results.scrollIntoView({ block: "center", behavior: reducedMotion ? "instant" : "smooth" });
+    }
     const firstDiscrepancy =
       orderedModules.find((m) => m.moduleId.includes("dateWindow")) ??
       orderedModules.find((m) => Boolean(m.divergingInput)) ??
@@ -232,6 +224,7 @@ export function TwinLabView({
                 type="button"
                 disabled={isStartingRun || isRunning}
                 onClick={() => setShowConnectForm((v) => !v)}
+                aria-expanded={showConnectForm}
                 className="dg-btn"
               >
                 {isStartingRun || isRunning ? (
@@ -255,7 +248,7 @@ export function TwinLabView({
         </div>
 
         {/* Connect GitHub Repository / Launch Demo Drawer */}
-        {showConnectForm && (
+        <Disclosure open={showConnectForm}>
           <div
             className="rounded-xl border p-4 sm:p-5 space-y-3"
             style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}
@@ -273,6 +266,9 @@ export function TwinLabView({
                 onChange={(e) => setRepoUrlInput(e.target.value)}
                 placeholder="https://github.com/owner/typescript-library"
                 aria-label="Public GitHub repository URL"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !isStartingRun) void handleSubmitConnect();
+                }}
                 className="flex-1 min-h-[44px] px-3.5 rounded-lg border font-mono-tabular text-xs outline-none"
                 style={{
                   borderColor: "var(--line)",
@@ -290,18 +286,18 @@ export function TwinLabView({
               </button>
             </div>
             {connectError && (
-              <p className="text-xs font-semibold" style={{ color: "var(--red-ink)" }}>
+              <p role="alert" className="text-xs font-semibold" style={{ color: "var(--red-ink)" }}>
                 {connectError}
               </p>
             )}
           </div>
-        )}
+        </Disclosure>
 
         {/* SIGNATURE HERO OBJECT: Twin Lab Behavioural Comparison Diagram */}
         <section className="dg-chamber" aria-label="Twin Lab behavioural comparison">
           <div
-            ref={scanBarRef}
-            className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] origin-left z-10 opacity-0"
+            key={comparisonKey}
+            className="dg-scan"
             style={{ backgroundColor: meta.dotColor }}
             aria-hidden="true"
           />
@@ -311,7 +307,7 @@ export function TwinLabView({
             className="px-4 sm:px-5 py-2.5 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-2.5"
             style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}
           >
-            <div
+            <motion.div layoutScroll
               role="tablist"
               aria-label="Investigated modules"
               className="flex items-center gap-1 overflow-x-auto max-w-full [scrollbar-width:none]"
@@ -328,14 +324,25 @@ export function TwinLabView({
                     role="tab"
                     aria-selected={active}
                     onClick={() => onSelectModuleId(mod.moduleId)}
+                    tabIndex={active ? 0 : -1}
+                    onKeyDown={(e) => {
+                      const tabs = Array.from(e.currentTarget.parentElement!.querySelectorAll("button"));
+                      const index = tabs.indexOf(e.currentTarget);
+                      const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[e.key];
+                      if (next === undefined) return;
+                      e.preventDefault();
+                      const tab = tabs[(next + tabs.length) % tabs.length];
+                      tab.focus({ preventScroll: true });
+                      tab.click();
+                    }}
                     className="shrink-0 min-h-[36px] px-2.5 rounded-lg font-mono-tabular text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     style={{
-                      backgroundColor: active ? "var(--bg)" : "transparent",
                       color: active ? "var(--ink)" : "var(--mute)",
                       fontWeight: active ? 600 : 500,
-                      border: active ? "0.8px solid var(--line)" : "0.8px solid transparent",
+                      border: "0.8px solid transparent",
                     }}
                   >
+                    {active && <Indicator id="active-module" />}
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{ backgroundColor: mMeta.dotColor }}
@@ -345,7 +352,7 @@ export function TwinLabView({
                   </button>
                 );
               })}
-            </div>
+            </motion.div>
 
             <div className="flex items-center justify-between lg:justify-end gap-2 shrink-0">
               <span
@@ -373,8 +380,8 @@ export function TwinLabView({
               <button
                 type="button"
                 onClick={() => setVeilSealed((v) => !v)}
+                aria-expanded={!veilSealed}
                 className="dg-btn dg-btn-ghost dg-btn-sm"
-                aria-pressed={!veilSealed}
               >
                 {veilSealed ? <UnlockIcon /> : <LockIcon />}
                 <span>{veilSealed ? "Inspect code" : "Hide code"}</span>
@@ -405,7 +412,8 @@ export function TwinLabView({
               {/* Center Clean-Room Seal + Canary gauge */}
               <div className="flex flex-row md:flex-col items-center justify-between md:justify-center gap-2 px-2">
                 <span
-                  className="dg-stamp"
+                  key={comparisonKey}
+                  className="dg-stamp dg-seal"
                   style={{
                     borderColor: "var(--ink)",
                     color: "var(--ink)",
@@ -427,8 +435,8 @@ export function TwinLabView({
                     style={{ backgroundColor: "var(--line-soft)" }}
                   >
                     <div
-                      ref={canaryBarRef}
-                      className="h-full rounded-full"
+                      key={comparisonKey}
+                      className="dg-meter h-full rounded-full"
                       style={{
                         width: `${canaryPct}%`,
                         backgroundColor: isContaminated ? "var(--red)" : "var(--ink)",
@@ -464,7 +472,7 @@ export function TwinLabView({
 
             {/* Row 2: SHARED TEST INPUT BRIDGE (Interactive live probe!) */}
             <div
-              className="rounded-xl border px-4 py-3.5 space-y-2.5"
+              className="dg-input-panel rounded-xl border px-4 py-3.5 space-y-2.5"
               style={{ borderColor: "var(--line)", backgroundColor: "var(--panel)" }}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -476,10 +484,11 @@ export function TwinLabView({
                 </span>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2">
+              <div className="dg-input-actions flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={customArgsInput}
+                  readOnly={isEvaluating}
                   onChange={(e) => setCustomArgsInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void handleRunCustomEval();
@@ -504,6 +513,7 @@ export function TwinLabView({
                 {liveEval && (
                   <button
                     type="button"
+                    disabled={isEvaluating}
                     onClick={() => {
                       setLiveEval(null);
                       setEvalError(null);
@@ -516,20 +526,18 @@ export function TwinLabView({
                 )}
               </div>
               {evalError && (
-                <p className="text-xs font-semibold" style={{ color: "var(--red-ink)" }}>
+                <p role="alert" className="text-xs font-semibold" style={{ color: "var(--red-ink)" }}>
                   {evalError}
                 </p>
               )}
             </div>
 
             {/* Row 3: SIDE-BY-SIDE COMPETING OUTPUTS */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <motion.div
-                key={`orig-${activeMod.moduleId}-${replayNonce}-${origOutput}`}
-                initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, ease: [0.25, 1, 0.5, 1] }}
-                className="p-5 rounded-xl border space-y-1.5 min-w-0"
+            <div ref={resultsRef} aria-live="polite" aria-atomic="true" aria-busy={isEvaluating}
+              className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                key={`orig-${comparisonKey}-${origOutput}`}
+                className="dg-result p-5 rounded-xl border space-y-1.5 min-w-0"
                 style={{ borderColor: "var(--rule)", backgroundColor: "var(--bg)" }}
               >
                 <div className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
@@ -538,14 +546,12 @@ export function TwinLabView({
                 <div className="font-mono-tabular text-xl sm:text-2xl font-semibold break-words [overflow-wrap:anywhere]">
                   {origOutput}
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div
-                key={`twin-${activeMod.moduleId}-${replayNonce}-${twinOutput}`}
-                initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.08, ease: [0.25, 1, 0.5, 1] }}
-                className="p-5 rounded-xl border space-y-1.5 min-w-0"
+              <div
+                key={`twin-${comparisonKey}-${twinOutput}`}
+                data-disagreed={hasDiscrepancy}
+                className="dg-result dg-twin p-5 rounded-xl border space-y-1.5 min-w-0"
                 style={{
                   borderColor: hasDiscrepancy ? meta.dotColor : "var(--rule)",
                   backgroundColor: hasDiscrepancy ? meta.bgTint : "var(--bg)",
@@ -576,11 +582,11 @@ export function TwinLabView({
                 >
                   {twinOutput}
                 </div>
-              </motion.div>
+              </div>
             </div>
 
             {/* Optional unveiled code comparison (off by default to keep hero focused!) */}
-            {!veilSealed && (
+            <Disclosure open={!veilSealed}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                 <div className="space-y-1.5 min-w-0">
                   <div className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
@@ -599,14 +605,14 @@ export function TwinLabView({
                   </pre>
                 </div>
               </div>
-            )}
+            </Disclosure>
 
             {/* Row 4: DISCREPANCY VERDICT CONVERGENCE BAR */}
             <div
               className="pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               style={{ borderColor: "var(--rule)" }}
             >
-              <div className="space-y-1 min-w-0">
+              <div key={comparisonKey} className="dg-verdict space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className="dg-stamp"
@@ -665,7 +671,7 @@ export function TwinLabView({
       </section>
 
       {/* Below the fold: 4-cell Shared-Hairline Investigation Scorecard */}
-      <section aria-label="Investigation health summary" className="space-y-3">
+      <Reveal aria-label="Investigation health summary" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="dg-section-title">Test suite integrity</h2>
           <span className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
@@ -722,7 +728,7 @@ export function TwinLabView({
             </b>
           </div>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

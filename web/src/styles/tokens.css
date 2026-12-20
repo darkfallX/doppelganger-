@@ -213,8 +213,7 @@ p {
   font-weight: 800;
 }
 
-.dg-tab[aria-current="page"]::after {
-  content: "";
+.dg-tab > .dg-indicator {
   position: absolute;
   left: 12px;
   right: 12px;
@@ -222,7 +221,6 @@ p {
   height: 2px;
   border-radius: 2px;
   background: var(--ink);
-  animation: dg-grow 420ms var(--ease);
 }
 
 /* Buttons (at most 1 primary + 1 ghost per area) */
@@ -429,9 +427,27 @@ p {
 }
 
 .dg-seg button[aria-pressed="true"] {
-  background: var(--bg);
   color: var(--ink);
+}
+
+.dg-seg button, [role="tab"] {
+  position: relative;
+  isolation: isolate;
+}
+
+.dg-seg .dg-indicator, [role="tab"] .dg-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--bg);
   box-shadow: 0 1px 2px rgba(15, 20, 25, 0.08);
+}
+
+[role="tab"] .dg-indicator {
+  border: 1px solid var(--line);
+  inset: -1px;
 }
 
 .dg-code {

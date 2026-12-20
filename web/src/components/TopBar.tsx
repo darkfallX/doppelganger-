@@ -1,4 +1,5 @@
 import { DownloadIcon, LogoMark, MoonIcon, SunIcon } from "./Icons.js";
+import { Indicator } from "./Transitions.js";
 import type { HeadlineSummary, ShiftCheckpoint } from "../types.js";
 
 export type AppSpace = "twin-lab" | "live" | "cases" | "report";
@@ -49,6 +50,7 @@ export function TopBar({
   hasCheckpoint,
   openCasesCount,
 }: TopBarProps) {
+  const awaitingRun = selectedRunId && !runs.some((r) => r.runId === selectedRunId);
   const formatRunOptionLabel = (r: RunListItem): string => {
     if (r.isSampleFixture) return `${r.repoName} (sample)`;
     if (r.runId === "verified-nightshift-6h") return `${r.repoName} (6h)`;
@@ -82,6 +84,7 @@ export function TopBar({
                 onClick={() => onSelectSpace(item.id)}
               >
                 <span>{item.label}</span>
+                {activeSpace === item.id && <Indicator id="desktop-nav" />}
                 {item.id === "cases" && openCasesCount > 0 && (
                   <span
                     className="ml-1.5 px-1.5 py-0.5 rounded-full font-mono-tabular text-[11px] leading-none"
@@ -107,6 +110,7 @@ export function TopBar({
                 onChange={(e) => onSelectRunId(e.target.value)}
                 className="dg-select font-mono-tabular"
               >
+                {awaitingRun && <option value={selectedRunId}>Starting…</option>}
                 {runs.map((r) => (
                   <option key={r.runId} value={r.runId}>
                     {formatRunOptionLabel(r)}
@@ -169,6 +173,7 @@ export function TopBar({
               onChange={(e) => onSelectRunId(e.target.value)}
               className="dg-select font-mono-tabular w-full"
             >
+              {awaitingRun && <option value={selectedRunId}>Starting…</option>}
               {runs.map((r) => (
                 <option key={r.runId} value={r.runId}>
                   {formatRunOptionLabel(r)}
@@ -194,6 +199,7 @@ export function TopBar({
             onClick={() => onSelectSpace(item.id)}
           >
             {item.mobileLabel}
+            {activeSpace === item.id && <Indicator id="mobile-nav" />}
           </button>
         ))}
       </nav>

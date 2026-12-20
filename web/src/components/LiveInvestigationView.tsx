@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Indicator, Reveal, settle } from "./Transitions.js";
 import { PipelineSchematic } from "./PipelineSchematic.js";
 import { sanitizeUiCopy } from "../lib/verdicts.js";
 import type { AgentPhase, AuditEvent, ShiftCheckpoint } from "../types.js";
@@ -49,6 +51,12 @@ export function LiveInvestigationView({
   onInspectCase,
 }: LiveInvestigationViewProps) {
   const [agentFilter, setAgentFilter] = useState<AgentPhase | "all">("all");
+  const reduced = useReducedMotion();
+  const enterEvent = {
+    initial: reduced ? false as const : { opacity: 0, y: 4 },
+    animate: { opacity: 1, y: 0 },
+    transition: settle,
+  };
 
   const filteredEvents = events.filter(
     (e) => agentFilter === "all" || e.agent === agentFilter
@@ -65,7 +73,7 @@ export function LiveInvestigationView({
   );
 
   return (
-    <div className="pt-8 space-y-10">
+    <div className="dg-page pt-8 space-y-10">
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
@@ -83,7 +91,7 @@ export function LiveInvestigationView({
           </span>
         </div>
 
-        <div className="dg-score">
+        <Reveal as="div" className="dg-score">
           <div>
             <span className="text-xs font-semibold" style={{ color: "var(--mute)" }}>
               Shift elapsed
@@ -108,7 +116,7 @@ export function LiveInvestigationView({
             <span className="text-xs font-semibold" style={{ color: "var(--mute)" }}>
               Fuzz inputs tested
             </span>
-            <b className="num-tabular text-2xl font-extrabold">
+            <b key={checkpoint.totalFuzzCasesExecuted} className="dg-fade num-tabular text-2xl font-extrabold">
               {(
                 checkpoint.totalFuzzCasesExecuted ??
                 Object.values(checkpoint.modules).reduce(
@@ -118,7 +126,7 @@ export function LiveInvestigationView({
               ).toLocaleString()}
             </b>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <PipelineSchematic
@@ -132,7 +140,7 @@ export function LiveInvestigationView({
       />
 
       {/* Pull-the-plug crash survival ledger */}
-      <section aria-label="Pull-the-plug crash recovery" className="space-y-3">
+      <Reveal aria-label="Pull-the-plug crash recovery" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="dg-section-title">Pull-the-plug recovery</h2>
           <span className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
@@ -218,10 +226,10 @@ export function LiveInvestigationView({
             ))
           )}
         </div>
-      </section>
+      </Reveal>
 
       {/* Live Structured Investigation Stream */}
-      <section aria-label="Agent event stream" className="space-y-3">
+      <Reveal aria-label="Agent event stream" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="dg-section-title">Agent activity stream</h2>
           <div className="dg-seg" role="group" aria-label="Filter stream by agent">
@@ -232,13 +240,14 @@ export function LiveInvestigationView({
                 aria-pressed={agentFilter === f.id}
                 onClick={() => setAgentFilter(f.id)}
               >
+                {agentFilter === f.id && <Indicator id="agent-filter" />}
                 {f.label}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="dg-list">
+        <div key={agentFilter} className="dg-list dg-fade">
           {filteredEvents.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs" style={{ color: "var(--mute)" }}>
               No telemetry events for this agent yet.
@@ -246,26 +255,28 @@ export function LiveInvestigationView({
           ) : (
             <>
               <div className="sm:hidden divide-y" style={{ borderColor: "var(--line-soft)" }}>
-                {filteredEvents.slice(-50).map((ev) => (
-                  <div
-                    key={ev.seq}
-                    className="px-4 py-3 space-y-1 text-xs"
-                    style={{ borderColor: "var(--line-soft)" }}
-                  >
-                    <div className="flex items-center justify-between gap-2 font-mono-tabular">
-                      <span className="font-semibold">
-                        #{ev.seq} {ev.agent}
-                      </span>
-                      <span style={{ color: "var(--mute)" }}>{formatTime(ev.timestamp)} UTC</span>
-                    </div>
-                    <div className="font-mono-tabular" style={{ color: "var(--mute)" }}>
-                      {ev.moduleId || "run"}
-                    </div>
-                    <div className="leading-snug" style={{ color: "var(--ink-2)" }}>
-                      {sanitizeUiCopy(ev.message)}
-                    </div>
-                  </div>
-                ))}
+                <AnimatePresence initial={false}>
+                  {filteredEvents.slice(-50).map((ev) => (
+                    <motion.div {...enterEvent}
+                      key={ev.seq}
+                      className="px-4 py-3 space-y-1 text-xs"
+                      style={{ borderColor: "var(--line-soft)" }}
+                    >
+                      <div className="flex items-center justify-between gap-2 font-mono-tabular">
+                        <span className="font-semibold">
+                          #{ev.seq} {ev.agent}
+                        </span>
+                        <span style={{ color: "var(--mute)" }}>{formatTime(ev.timestamp)} UTC</span>
+                      </div>
+                      <div className="font-mono-tabular" style={{ color: "var(--mute)" }}>
+                        {ev.moduleId || "run"}
+                      </div>
+                      <div className="leading-snug" style={{ color: "var(--ink-2)" }}>
+                        {sanitizeUiCopy(ev.message)}
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
 
               <div className="hidden sm:block overflow-x-auto">
@@ -287,34 +298,36 @@ export function LiveInvestigationView({
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredEvents.slice(-50).map((ev) => (
-                      <tr
-                        key={ev.seq}
-                        className="border-t hover:bg-[var(--hover)]"
-                        style={{ borderColor: "var(--line-soft)" }}
-                      >
-                        <td className="px-4 py-2.5 font-mono-tabular" style={{ color: "var(--mute)" }}>
-                          {ev.seq}
-                        </td>
-                        <td className="px-4 py-2.5 font-mono-tabular" style={{ color: "var(--mute)" }}>
-                          {formatTime(ev.timestamp)}
-                        </td>
-                        <td className="px-4 py-2.5 font-mono-tabular font-semibold">{ev.agent}</td>
-                        <td className="px-4 py-2.5 font-mono-tabular" style={{ color: "var(--mute)" }}>
-                          {ev.moduleId || "run"}
-                        </td>
-                        <td className="px-4 py-2.5" style={{ color: "var(--ink-2)" }}>
-                          {sanitizeUiCopy(ev.message)}
-                        </td>
-                      </tr>
-                    ))}
+                    <AnimatePresence initial={false}>
+                      {filteredEvents.slice(-50).map((ev) => (
+                        <motion.tr {...enterEvent}
+                          key={ev.seq}
+                          className="border-t hover:bg-[var(--hover)]"
+                          style={{ borderColor: "var(--line-soft)" }}
+                        >
+                          <td className="px-4 py-2.5 font-mono-tabular" style={{ color: "var(--mute)" }}>
+                            {ev.seq}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono-tabular" style={{ color: "var(--mute)" }}>
+                            {formatTime(ev.timestamp)}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono-tabular font-semibold">{ev.agent}</td>
+                          <td className="px-4 py-2.5 font-mono-tabular" style={{ color: "var(--mute)" }}>
+                            {ev.moduleId || "run"}
+                          </td>
+                          <td className="px-4 py-2.5" style={{ color: "var(--ink-2)" }}>
+                            {sanitizeUiCopy(ev.message)}
+                          </td>
+                        </motion.tr>
+                      ))}
+                    </AnimatePresence>
                   </tbody>
                 </table>
               </div>
             </>
           )}
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

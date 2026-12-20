@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CaseFilesView } from "./components/CaseFilesView.js";
 import { LiveInvestigationView } from "./components/LiveInvestigationView.js";
 import { MorningReportView } from "./components/MorningReportView.js";
@@ -104,11 +104,12 @@ export function App() {
   const [inspectedCaseId, setInspectedCaseId] = useState<string | null>(null);
   const [selectedAgent, setSelectedAgent] = useState<AgentPhase>("twin-builder");
   const [isStartingRun, setIsStartingRun] = useState(false);
+  const launching = useRef<string | null>(null);
   const [isStaticMode, setIsStaticMode] = useState(false);
   const [staticNotice, setStaticNotice] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const refreshRunsList = useCallback(async (preferredRunId?: string) => {
+  const refreshRunsList = useCallback(async (keepSelection = false) => {
     try {
       let data: { runs: RunListItem[] } | null = null;
       let staticFallback = false;
@@ -128,9 +129,7 @@ export function App() {
       setRuns(data.runs);
       setLoadError(null);
 
-      if (preferredRunId) {
-        setSelectedRunId(preferredRunId);
-      } else if (data.runs.length > 0) {
+      if (!keepSelection && data.runs.length > 0) {
         setSelectedRunId((curr) =>
           curr && data.runs.some((r) => r.runId === curr) ? curr : data.runs[0].runId
         );
@@ -158,6 +157,16 @@ export function App() {
   useEffect(() => {
     if (!selectedRunId) return;
     let closed = false;
+    let receivedSnapshot = false;
+    const chooseModule = (run: ShiftCheckpoint) => {
+      const ids = run.moduleQueue;
+      setSelectedModuleId(
+        ids.find((id) => id.includes("dateWindow")) ??
+        ids.find((id) => run.modules[id]?.outcome === "suspected-bug") ??
+        ids.find((id) => run.modules[id]?.outcome === "spec-gap") ??
+        ids[0] ?? ""
+      );
+    };
 
     const loadInitial = async () => {
       try {
@@ -171,29 +180,23 @@ export function App() {
           events: AuditEvent[];
           summary: HeadlineSummary;
         };
-        if (closed) return;
+        if (closed || receivedSnapshot) return;
         setCheckpoint(payload.checkpoint);
         setEvents(payload.events);
         setSummary(payload.summary);
         setLoadError(null);
 
-        const mods = payload.checkpoint.moduleQueue
-          .map((id) => payload.checkpoint.modules[id])
-          .filter(Boolean);
-        const preferred =
-          mods.find((m) => m.moduleId.includes("dateWindow")) ??
-          mods.find((m) => m.outcome === "suspected-bug") ??
-          mods.find((m) => m.outcome === "spec-gap") ??
-          mods[0];
-        if (preferred) setSelectedModuleId(preferred.moduleId);
+        chooseModule(payload.checkpoint);
       } catch (err) {
-        if (!closed) {
+        if (!closed && !receivedSnapshot) {
           setLoadError(err instanceof Error ? err.message : "Run load error");
         }
       }
     };
 
-    void loadInitial();
+    // The launch response precedes checkpoint creation. The stream waits for it.
+    const pending = launching.current === selectedRunId;
+    if (!pending) void loadInitial();
 
     if (isStaticMode) {
       return () => {
@@ -201,14 +204,26 @@ export function App() {
       };
     }
 
+    const timeout = pending ? window.setTimeout(() => {
+      setLoadError("Still waiting for the first update. Check the server or retry.");
+    }, 30_000) : undefined;
     const es = new EventSource(`/api/runs/${encodeURIComponent(selectedRunId)}/stream`);
     es.addEventListener("snapshot", (ev) => {
+      if (closed) return;
       try {
         const payload = JSON.parse((ev as MessageEvent<string>).data) as {
           checkpoint: ShiftCheckpoint;
           events: AuditEvent[];
           summary: HeadlineSummary;
         };
+        if (!receivedSnapshot) {
+          window.clearTimeout(timeout);
+          setLoadError(null);
+          if (pending && payload.checkpoint.status !== "completed") void refreshRunsList(true);
+          if (pending) launching.current = null;
+          chooseModule(payload.checkpoint);
+        }
+        receivedSnapshot = true;
         setCheckpoint(payload.checkpoint);
         setEvents(payload.events);
         setSummary(payload.summary);
@@ -216,7 +231,7 @@ export function App() {
           setSelectedAgent(payload.checkpoint.activePhase);
         }
         if (payload.checkpoint.status === "completed") {
-          void refreshRunsList(payload.checkpoint.runId);
+          void refreshRunsList(true);
         }
       } catch {
         // ignore malformed SSE frame
@@ -225,6 +240,7 @@ export function App() {
 
     return () => {
       closed = true;
+      window.clearTimeout(timeout);
       es.close();
     };
   }, [selectedRunId, isStaticMode, refreshRunsList]);
@@ -271,10 +287,13 @@ export function App() {
       if (!resp.ok || !data.runId) {
         throw new Error(data.error || "Could not start investigation");
       }
+      launching.current = data.runId;
+      setCheckpoint(null);
+      setSummary(null);
+      setEvents([]);
+      setSelectedRunId(data.runId);
       setActiveSpace("live");
-      setTimeout(() => {
-        void refreshRunsList(data.runId);
-      }, 450);
+      window.scrollTo({ top: 0, behavior: "instant" });
     } finally {
       setIsStartingRun(false);
     }
@@ -323,7 +342,7 @@ export function App() {
     setSelectedModuleId(moduleId);
     setInspectedCaseId(moduleId);
     setActiveSpace("cases");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const handleSelectSpace = (space: AppSpace) => {
@@ -359,6 +378,7 @@ export function App() {
         runs={runs}
         selectedRunId={selectedRunId}
         onSelectRunId={(id) => {
+          launching.current = null;
           setSelectedRunId(id);
           setInspectedCaseId(null);
         }}
@@ -412,10 +432,20 @@ export function App() {
 
         {!checkpoint || !computedSummary ? (
           <section className="pt-8 space-y-6" aria-label="Loading investigation">
-            <div className="space-y-3 max-w-[460px]">
-              <div className="dg-skeleton h-10 w-3/4" />
-              <div className="dg-skeleton h-10 w-2/3" />
-            </div>
+            {activeSpace === "live" ? (
+              <div className="space-y-2">
+                <h1 className="dg-page-title">Live investigation</h1>
+                <p role="status" className="inline-flex items-center gap-2 text-sm">
+                  <span className="dg-spin" aria-hidden="true" />
+                  Waiting for the first agent update
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3 max-w-[460px]">
+                <div className="dg-skeleton h-10 w-3/4" />
+                <div className="dg-skeleton h-10 w-2/3" />
+              </div>
+            )}
             <div className="dg-skeleton h-[360px] w-full rounded-xl" />
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="dg-skeleton h-20" />
@@ -426,6 +456,7 @@ export function App() {
           </section>
         ) : activeSpace === "twin-lab" ? (
           <TwinLabView
+            key={checkpoint.runId}
             checkpoint={checkpoint}
             summary={computedSummary}
             selectedModuleId={selectedModuleId}
@@ -437,6 +468,7 @@ export function App() {
           />
         ) : activeSpace === "live" ? (
           <LiveInvestigationView
+            key={checkpoint.runId}
             checkpoint={checkpoint}
             events={events}
             selectedAgent={selectedAgent}
@@ -445,6 +477,7 @@ export function App() {
           />
         ) : activeSpace === "cases" ? (
           <CaseFilesView
+            key={checkpoint.runId}
             checkpoint={checkpoint}
             summary={computedSummary}
             inspectedModuleId={inspectedCaseId}
@@ -454,6 +487,7 @@ export function App() {
           />
         ) : (
           <MorningReportView
+            key={checkpoint.runId}
             checkpoint={checkpoint}
             summary={computedSummary}
             onInspectCase={handleOpenCase}

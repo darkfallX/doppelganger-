@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { Indicator, Reveal, settle } from "./Transitions.js";
 import { CheckIcon, ChevronLeftIcon, CopyIcon, LockIcon, UnlockIcon } from "./Icons.js";
 import {
   getModuleVerdictMeta,
@@ -39,6 +41,20 @@ export function CaseFilesView({
     .filter((m): m is ModuleCheckpoint => Boolean(m));
 
   const activeCase = inspectedModuleId ? checkpoint.modules[inspectedModuleId] : undefined;
+  const title = useRef<HTMLHeadingElement>(null);
+  const returnTo = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    setDecisionError(null);
+    setCopiedTest(false);
+    if (inspectedModuleId) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      title.current?.focus({ preventScroll: true });
+    } else if (returnTo.current) {
+      document.getElementById(returnTo.current)?.focus();
+      returnTo.current = null;
+    }
+  }, [inspectedModuleId]);
 
   const copyTest = async (code: string) => {
     try {
@@ -74,7 +90,7 @@ export function CaseFilesView({
     const killing = activeCase.killingProof;
 
     return (
-      <section className="pt-8 space-y-6" aria-label={`Case file for ${activeCase.moduleId}`}>
+      <section key={activeCase.moduleId} className="dg-case pt-8 space-y-6" aria-label={`Case file for ${activeCase.moduleId}`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1.5">
             <button
@@ -87,7 +103,7 @@ export function CaseFilesView({
               <span>All case files</span>
             </button>
             <div className="flex flex-wrap items-baseline gap-3">
-              <h1 className="dg-page-title font-mono-tabular">{activeCase.moduleId}</h1>
+              <h1 ref={title} tabIndex={-1} className="break-all dg-page-title font-mono-tabular">{activeCase.moduleId}</h1>
               {activeCase.domainLabel && (
                 <span className="text-xs font-bold" style={{ color: "var(--mute)" }}>
                   {activeCase.domainLabel}
@@ -217,7 +233,7 @@ export function CaseFilesView({
                         Select intended behaviour
                       </span>
                       {activeCase.humanDecision && (
-                        <span className="dg-pill dg-pill-verified">
+                        <span role="status" key={activeCase.humanDecision.choice} className="dg-confirm dg-pill dg-pill-verified">
                           Locked: {activeCase.humanDecision.choice}
                         </span>
                       )}
@@ -228,6 +244,7 @@ export function CaseFilesView({
                         type="button"
                         disabled={decidingChoice !== null}
                         onClick={() => void triggerDecision("original")}
+                          aria-pressed={activeCase.humanDecision?.choice === "original"}
                         className={`dg-btn dg-btn-sm ${activeCase.humanDecision?.choice === "original" ? "" : "dg-btn-ghost"}`}
                       >
                         {decidingChoice === "original" ? (
@@ -240,6 +257,7 @@ export function CaseFilesView({
                         type="button"
                         disabled={decidingChoice !== null}
                         onClick={() => void triggerDecision("twin")}
+                          aria-pressed={activeCase.humanDecision?.choice === "twin"}
                         className={`dg-btn dg-btn-sm ${activeCase.humanDecision?.choice === "twin" ? "" : "dg-btn-ghost"}`}
                       >
                         {decidingChoice === "twin" ? (
@@ -252,6 +270,7 @@ export function CaseFilesView({
                         type="button"
                         disabled={decidingChoice !== null}
                         onClick={() => void triggerDecision("bug")}
+                          aria-pressed={activeCase.humanDecision?.choice === "bug"}
                         className={`dg-btn dg-btn-sm ${activeCase.humanDecision?.choice === "bug" ? "" : "dg-btn-ghost"}`}
                       >
                         {decidingChoice === "bug" ? (
@@ -262,7 +281,7 @@ export function CaseFilesView({
                     </div>
 
                     {decisionError && (
-                      <p className="text-xs font-semibold" style={{ color: "var(--red-ink)" }}>
+                      <p role="alert" className="text-xs font-semibold" style={{ color: "var(--red-ink)" }}>
                         {decisionError}
                       </p>
                     )}
@@ -270,7 +289,7 @@ export function CaseFilesView({
                 )}
 
                 {/* Code Comparison */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Reveal as="div" className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5 min-w-0">
                     <div className="font-mono-tabular text-xs" style={{ color: "var(--mute)" }}>
                       Original source
@@ -283,7 +302,7 @@ export function CaseFilesView({
                         Sealed from AI Twin during generation
                       </div>
                     ) : (
-                      <pre className="dg-code max-h-[240px]">
+                      <pre className="dg-fade dg-code max-h-[240px]">
                         <code>{activeCase.originalCodeSnippet || "// Not captured"}</code>
                       </pre>
                     )}
@@ -297,7 +316,7 @@ export function CaseFilesView({
                       <code>{activeCase.twinCodeSnippet || "// Excluded or not generated"}</code>
                     </pre>
                   </div>
-                </div>
+                </Reveal>
 
                 {activeCase.sealedStubSnippet && (
                   <details className="border-t pt-4" style={{ borderColor: "var(--rule)" }}>
@@ -317,7 +336,7 @@ export function CaseFilesView({
 
             {/* Embedded Test Workshop: Generated Test + Differential Killing Proof */}
             {activeCase.generatedTestCode && (
-              <section
+              <Reveal
                 aria-label="Test Workshop verification"
                 className="rounded-xl border overflow-hidden"
                 style={{ borderColor: "var(--line)", backgroundColor: "var(--bg)" }}
@@ -336,6 +355,8 @@ export function CaseFilesView({
                     type="button"
                     onClick={() => void copyTest(activeCase.generatedTestCode!)}
                     className="dg-btn dg-btn-ghost dg-btn-sm"
+                    aria-live="polite"
+                    data-copied={copiedTest}
                   >
                     {copiedTest ? <CheckIcon /> : <CopyIcon />}
                     <span>{copiedTest ? "Copied test" : "Copy test"}</span>
@@ -373,7 +394,7 @@ export function CaseFilesView({
                     <code>{activeCase.generatedTestCode}</code>
                   </pre>
                 </div>
-              </section>
+              </Reveal>
             )}
           </div>
 
@@ -459,7 +480,7 @@ export function CaseFilesView({
                   style={{ backgroundColor: "var(--line-soft)" }}
                 >
                   <div
-                    className="h-full rounded-full"
+                    className="dg-meter h-full rounded-full"
                     style={{
                       width: `${canaryPct}%`,
                       backgroundColor: canary > 0.8 ? "var(--red)" : "var(--ink)",
@@ -508,7 +529,7 @@ export function CaseFilesView({
   });
 
   return (
-    <section className="pt-8 space-y-6" aria-label="Case files">
+    <section className="dg-page pt-8 space-y-6" aria-label="Case files">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="dg-page-title">Case files</h1>
@@ -538,15 +559,16 @@ export function CaseFilesView({
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
             >
+              {filter === key && <Indicator id="case-filter" />}
               {label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="dg-list">
+      <div className="dg-list dg-cases">
         {filtered.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm" style={{ color: "var(--mute)" }}>
+          <div role="status" className="dg-fade px-6 py-10 text-center text-sm" style={{ color: "var(--mute)" }}>
             No cases match this verdict filter.
           </div>
         ) : (
@@ -555,10 +577,17 @@ export function CaseFilesView({
             const canary = mod.contaminationScore ?? 0;
             const pct = Math.min(100, Math.round(canary * 100));
             return (
-              <button
+              <motion.button
+                layout="position"
+                layoutDependency={filter}
+                transition={settle}
+                id={`case-${mod.moduleId}`}
                 key={mod.moduleId}
                 type="button"
-                onClick={() => onInspectModule(mod.moduleId)}
+                onClick={(event) => {
+                  returnTo.current = event.currentTarget.id;
+                  onInspectModule(mod.moduleId);
+                }}
                 className="w-full text-left px-4 sm:px-5 py-4 grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_130px_124px_168px] items-center gap-4 cursor-pointer transition-colors hover:bg-[var(--hover)]"
                 style={{
                   borderTop: idx === 0 ? "none" : "0.8px solid var(--line-soft)",
@@ -566,7 +595,7 @@ export function CaseFilesView({
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-tabular text-sm font-semibold">
+                    <span className="break-all font-mono-tabular text-sm font-semibold">
                       {mod.moduleId}
                     </span>
                     {mod.domainLabel && (
@@ -590,7 +619,7 @@ export function CaseFilesView({
                     style={{ backgroundColor: "var(--line-soft)" }}
                   >
                     <div
-                      className="h-full rounded-full"
+                      className="dg-meter h-full rounded-full"
                       style={{
                         width: `${pct}%`,
                         backgroundColor: canary > 0.8 ? "var(--red)" : "var(--ink)",
@@ -620,7 +649,7 @@ export function CaseFilesView({
                 <div className="flex justify-end">
                   <span className={meta.pillClass}>{meta.label}</span>
                 </div>
-              </button>
+              </motion.button>
             );
           })
         )}

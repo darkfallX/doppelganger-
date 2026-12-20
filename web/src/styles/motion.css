@@ -1,0 +1,250 @@
+/* Controls stay in place as selections and data change. */
+html {
+  scroll-padding-top: 72px;
+}
+
+/* The drawer owns its spacing so that it collapses with the content. */
+.dg-disclosure {
+  margin-top: calc(-5 * var(--spacing));
+}
+
+.dg-scan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left;
+  z-index: 1;
+}
+
+.dg-btn {
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease),
+    transform var(--fast) var(--ease), border-color var(--fast) var(--ease),
+    opacity var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+.dg-btn[data-copied="true"] {
+  color: var(--green-ink);
+  border-color: var(--green);
+  background-color: var(--green-bg);
+}
+
+.dg-list > button, .dg-stage rect, .dg-input-panel, main input {
+  transition: background-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease),
+    fill var(--fast) var(--ease), stroke var(--fast) var(--ease), stroke-width var(--fast) var(--ease);
+}
+
+.dg-input-panel:focus-within {
+  box-shadow: 0 0 0 3px var(--hover);
+}
+
+main input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.dg-list > button:focus-visible, [role="tab"]:focus-visible {
+  outline-offset: -3px;
+}
+
+.dg-stage:focus {
+  outline: none;
+}
+
+.dg-stage:focus-visible rect {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.dg-page-title:focus {
+  outline: none;
+}
+
+@media (hover: hover) {
+  .dg-btn:hover:not(:disabled) {
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+
+  .dg-stage:hover rect {
+    fill: var(--panel);
+    stroke: var(--ink);
+  }
+
+  .dg-list > button:hover {
+    box-shadow: inset 3px 0 var(--line);
+  }
+
+  [role="tab"][aria-selected="false"]:hover, .dg-seg button[aria-pressed="false"]:hover {
+    background: var(--hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .dg-btn:hover:not(:active, :disabled) {
+      transform: translateY(-1px);
+    }
+  }
+
+  .dg-page, .dg-fade, .dg-veil-surface, [role="alert"], details[open] > pre {
+    animation: dg-arrive var(--base) var(--ease) backwards;
+  }
+
+  .dg-case {
+    animation: dg-case-open 340ms var(--ease) backwards;
+  }
+
+  /* Offscreen content is laid out at full size throughout. Skip the transition on focus. */
+  [data-reveal] {
+    transition: opacity 480ms var(--ease), translate 540ms var(--ease);
+  }
+
+  [data-reveal="waiting"]:not(:focus-within) {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  .dg-list > [data-reveal="shown"] {
+    transition-delay: var(--stagger, 0ms);
+  }
+
+  [data-reveal]:focus-within {
+    transition: none;
+  }
+
+  .dg-score[data-reveal="shown"] > div,
+  [data-reveal="shown"] > .dg-score > div,
+  .dg-cases > button {
+    animation: dg-arrive 440ms var(--ease) backwards;
+    animation-delay: var(--stagger, 0ms);
+  }
+
+  :is(.dg-list, .dg-score) > :nth-child(2) { --stagger: 45ms; }
+  :is(.dg-list, .dg-score) > :nth-child(3) { --stagger: 90ms; }
+  :is(.dg-list, .dg-score) > :nth-child(n+4) { --stagger: 135ms; }
+
+  /* Each comparison has one short sequence, with the evidence first. */
+  .dg-scan {
+    animation: dg-scan 780ms var(--ease);
+  }
+
+  .dg-seal {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dg-seal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 22%, var(--line) 50%, transparent 78%);
+    opacity: 0;
+    animation: dg-sweep 650ms var(--ease) backwards;
+    pointer-events: none;
+  }
+
+  .dg-meter {
+    transform-origin: left;
+    animation: dg-grow 680ms var(--ease) backwards;
+    transition: width 420ms var(--ease);
+  }
+
+  .dg-result {
+    animation: dg-arrive 420ms var(--ease) 45ms backwards;
+  }
+
+  .dg-twin {
+    position: relative;
+    animation-delay: 115ms;
+  }
+
+  .dg-twin[data-disagreed="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 2px solid;
+    border-color: inherit;
+    opacity: 0;
+    animation: dg-emphasis 640ms var(--ease) 180ms backwards;
+  }
+
+  .dg-verdict {
+    animation: dg-arrive 380ms var(--ease) 195ms backwards;
+  }
+
+  .dg-confirm, .dg-btn[data-copied="true"] svg, .dg-verdict .dg-stamp,
+  .dg-list > button[data-reveal="shown"] .dg-pill {
+    animation: dg-confirm 380ms var(--ease) backwards;
+  }
+
+  .dg-verdict .dg-stamp { animation-delay: 220ms; }
+  .dg-list > button[data-reveal="shown"] .dg-pill {
+    animation-delay: calc(120ms + var(--stagger, 0ms));
+  }
+  .dg-stage[aria-current="step"] circle {
+    animation: dg-confirm 420ms var(--ease);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+}
+
+@keyframes dg-arrive {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+@keyframes dg-case-open {
+  from { opacity: 0.35; translate: 7px 0; }
+}
+
+@keyframes dg-scan {
+  0% { opacity: 0; transform: scaleX(0); }
+  28% { opacity: 0.8; }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@keyframes dg-sweep {
+  from { transform: translateX(-110%); opacity: 0.3; }
+  to { transform: translateX(110%); opacity: 0; }
+}
+
+@keyframes dg-emphasis {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 0.5; }
+}
+
+@keyframes dg-confirm {
+  from { opacity: 0; scale: 0.94; }
+  65% { opacity: 1; scale: 1.02; }
+  to { scale: 1; }
+}
+
+@media (max-width: 1279px) {
+  html { scroll-padding-top: 128px; }
+}
+
+@media (max-width: 1023px) {
+  html { scroll-padding-top: 180px; }
+}
+
+@media (max-width: 639px) {
+  html { scroll-padding-top: 158px; }
+  .dg-input-actions { display: grid; grid-template-columns: 1fr auto; }
+  .dg-input-actions input, .dg-input-actions button:only-of-type { grid-column: 1 / -1; }
+  .dg-input-actions input { min-width: 0; }
+  .dg-btn, .dg-select, .dg-theme button, .dg-seg button, [role="tab"], main input {
+    min-height: 44px;
+  }
+  .dg-theme button, .dg-btn { min-width: 44px; }
+  .dg-bar-in { gap: 6px; padding-block: 6px; }
+  .dg-bar-in > div:last-child { gap: 4px; }
+  .dg-bar-in .dg-btn, .dg-theme button { padding-inline: 6px; }
+  .dg-cases > button { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dg-cases > button > div:last-child { justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-btn:active:not(:disabled) { transform: none; }
+}
