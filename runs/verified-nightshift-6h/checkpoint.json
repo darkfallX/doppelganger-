@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "runId": "verified-nightshift-6h",
   "mode": "full",
-  "repoPath": "C:\\Users\\sompt\\Music\\delebrate\\doppelganger\\fixtures\\corekit-ts",
+  "repoPath": "fixtures/corekit-ts",
   "repoName": "corekit-ts",
   "baseCommit": "local-snapshot",
   "headCommit": "local-snapshot",
-  "startedAt": "2026-12-18T22:46:57.594Z",
-  "updatedAt": "2026-12-19T04:46:57.661Z",
+  "startedAt": "2026-12-20T23:00:17.774Z",
+  "updatedAt": "2026-12-21T05:00:17.873Z",
   "status": "completed",
   "isSampleFixture": false,
   "driver": {
@@ -44,10 +44,9 @@
       "retryCount": 0,
       "originalCodeSnippet": "/**\n * Parse a single CSV line into an array of field strings.\n * Supports double-quoted fields containing commas and escaped double quotes (\"\").\n */\nexport function parseCsvLine(line: string): string[] {\n  if (line.length === 0) return [];\n  const fields: string[] = [];\n  let current = \"\";\n  let inQuotes = false;\n\n  for (let i = 0; i < line.length; i++) {\n    const ch = line[i];\n    if (inQuotes) {\n      if (ch === '\"') {\n        if (line[i + 1] === '\"') {\n          current += '\"';\n          i += 1;\n        } else {\n          inQuotes = false;\n        }\n      } else {\n        current += ch;\n      }\n    } else if (ch === '\"') {\n      inQuotes = true;\n    } else if (ch === \",\") {\n      fields.push(current);\n      current = \"\";\n    } else {\n      current += ch;\n    }\n  }\n  fields.push(current);\n  return fields;\n}\n",
       "sealedStubSnippet": "/**\n * Parse a single CSV line into an array of field strings.\n * Supports double-quoted fields containing commas and escaped double quotes (\"\").\n */\nexport declare function parseCsvLine(line: string): string[];\n",
-      "twinCodeSnippet": "/**\n * Parse a single CSV line into an array of field strings.\n * Supports double-quoted fields containing commas and escaped double quotes (\"\").\n */\nexport function parseCsvLine(line: string): string[] {\n  if (line === \"\") {\n    return [];\n  }\n\n  const result: string[] = [];\n  let currentField = \"\";\n  let inQuotes = false;\n\n  for (let i = 0; i < line.length; i++) {\n    const char = line[i];\n\n    if (inQuotes) {\n      if (char === '\"') {\n        // Check for escaped double quote\n        if (i + 1 < line.length && line[i + 1] === '\"') {\n          currentField += '\"';\n          i++;\n        } else {\n          // End of quoted field\n          inQuotes = false;\n        }\n      } else {\n        currentField += char;\n      }\n    } else {\n      if (char === '\"') {\n        inQuotes = true;\n      } else if (char === ',') {\n        result.push(currentField);\n        currentField = \"\";\n      } else {\n        currentField += char;\n      }\n    }\n  }\n\n  result.push(currentField);\n  return result;\n}\n",
-      "driverUsed": "tirion",
-      "modelUsed": "tirion/gemini-3.1-flash-lite",
-      "tirionSessionId": "sess_2edc59ded2550004",
+      "twinCodeSnippet": "/**\n * Parse a single CSV line into an array of field strings.\n * Supports double-quoted fields containing commas and escaped double quotes (\"\").\n */\nexport function parseCsvLine(line: string): string[] {\n  if (line === \"\") {\n    return [];\n  }\n\n  const fields: string[] = [];\n  let currentField = \"\";\n  let inQuotes = false;\n  let i = 0;\n\n  while (i < line.length) {\n    const char = line[i];\n\n    if (inQuotes) {\n      if (char === '\"') {\n        // Check for escaped quote (\"\")\n        if (i + 1 < line.length && line[i + 1] === '\"') {\n          currentField += '\"';\n          i += 2;\n        } else {\n          inQuotes = false;\n          i++;\n        }\n      } else {\n        currentField += char;\n        i++;\n      }\n    } else {\n      if (char === '\"') {\n        inQuotes = true;\n        i++;\n      } else if (char === ',') {\n        fields.push(currentField);\n        currentField = \"\";\n        i++;\n      } else {\n        currentField += char;\n        i++;\n      }\n    }\n  }\n\n  // Push the final field\n  fields.push(currentField);\n\n  return fields;\n}\n",
+      "driverUsed": "gemini",
+      "modelUsed": "gemini-flash-lite-latest",
       "advisorySonarDiff": {
         "originalIssues": 0,
         "twinIssues": 0,
@@ -55,7 +54,7 @@
         "sonarBranch": "doppelganger-twin/csvParser",
         "notes": "Advisory static check: Original complexity=8, Twin complexity=9; branch diff=1."
       },
-      "contaminationScore": 0.2569,
+      "contaminationScore": 0.2112,
       "existingTestsPassed": 8,
       "existingTestsTotal": 8,
       "twinTestsPassed": 8,
@@ -63,9 +62,9 @@
       "fuzzOutcomeKind": "verified",
       "outcome": "verified",
       "notes": "Clean-room Twin matched Original across 250 deterministic fast-check cases.",
-      "omegaReceiptId": "opr-61f930107e48b276",
-      "omegaReceiptFingerprint": "61f930107e48b276a7b4e9044cf7883e127c5cc0b67175fa1446f70487280ae1",
-      "completedAt": "2026-12-18T22:47:23.488Z"
+      "omegaReceiptId": "opr-a95aa8003c014baa",
+      "omegaReceiptFingerprint": "a95aa8003c014baa254605d414cde43262fc4070845817de91d813d4ee8ea245",
+      "completedAt": "2026-12-20T23:03:32.911Z"
     },
     "src/dateWindow.ts": {
       "moduleId": "src/dateWindow.ts",
@@ -81,10 +80,10 @@
       "retryCount": 0,
       "originalCodeSnippet": "/**\n * Parse an ISO calendar date (\"YYYY-MM-DD\") into a UTC Date object\n * and format it back to a normalized ISO date string (\"YYYY-MM-DD\").\n * Throws RangeError when the input does not represent a valid calendar date.\n */\nexport function normalizeIsoDate(input: string): string {\n  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(input.trim());\n  if (!match) {\n    throw new RangeError(`Invalid ISO date format: ${input}`);\n  }\n  const year = Number.parseInt(match[1], 10);\n  const month = Number.parseInt(match[2], 10);\n  const day = Number.parseInt(match[3], 10);\n  if (month < 1 || month > 12 || day < 1 || day > 31) {\n    throw new RangeError(`Date component out of range: ${input}`);\n  }\n  // Subtle JS Date rollover: Date.UTC(2025, 1, 29) silently rolls over to 2025-03-01!\n  const dt = new Date(Date.UTC(year, month - 1, day));\n  const y = String(dt.getUTCFullYear()).padStart(4, \"0\");\n  const m = String(dt.getUTCMonth() + 1).padStart(2, \"0\");\n  const d = String(dt.getUTCDate()).padStart(2, \"0\");\n  return `${y}-${m}-${d}`;\n}\n\n/**\n * Return true if the given UTC timestamp (ms) falls within an inclusive\n * startDate..endDate calendar day window (\"YYYY-MM-DD\").\n */\nexport function isDateInRangeUtc(timestampMs: number, startIso: string, endIso: string): boolean {\n  const start = Date.parse(`${normalizeIsoDate(startIso)}T00:00:00.000Z`);\n  const end = Date.parse(`${normalizeIsoDate(endIso)}T23:59:59.999Z`);\n  if (!Number.isFinite(timestampMs)) return false;\n  return timestampMs >= start && timestampMs <= end;\n}\n",
       "sealedStubSnippet": "/**\n * Parse an ISO calendar date (\"YYYY-MM-DD\") into a UTC Date object\n * and format it back to a normalized ISO date string (\"YYYY-MM-DD\").\n * Throws RangeError when the input does not represent a valid calendar date.\n */\nexport declare function normalizeIsoDate(input: string): string;\n\n/**\n * Return true if the given UTC timestamp (ms) falls within an inclusive\n * startDate..endDate calendar day window (\"YYYY-MM-DD\").\n */\nexport declare function isDateInRangeUtc(timestampMs: number, startIso: string, endIso: string): boolean;\n",
-      "twinCodeSnippet": "/**\n * Parse an ISO calendar date (\"YYYY-MM-DD\") into a UTC Date object\n * and format it back to a normalized ISO date string (\"YYYY-MM-DD\").\n * Throws RangeError when the input does not represent a valid calendar date.\n */\nexport function normalizeIsoDate(input: string): string {\n  const trimmed = input.trim();\n  const isoRegex = /^(\\d{4})-(\\d{2})-(\\d{2})$/;\n  const match = trimmed.match(isoRegex);\n\n  if (!match) {\n    throw new RangeError(\"Invalid date format. Expected YYYY-MM-DD.\");\n  }\n\n  const year = parseInt(match[1], 10);\n  const month = parseInt(match[2], 10);\n  const day = parseInt(match[3], 10);\n\n  // Validate components\n  if (month < 1 || month > 12 || day < 1 || day > 31) {\n    throw new RangeError(\"Invalid date components.\");\n  }\n\n  const date = new Date(Date.UTC(year, month - 1, day));\n\n  // Check if the date object matches the inputs (e.g., handles day 31 in Feb)\n  if (\n    date.getUTCFullYear() !== year ||\n    date.getUTCMonth() !== month - 1 ||\n    date.getUTCDate() !== day\n  ) {\n    throw new RangeError(\"Invalid calendar date.\");\n  }\n\n  return trimmed;\n}\n\n/**\n * Return true if the given UTC timestamp (ms) falls within an inclusive\n * startDate..endDate calendar day window (\"YYYY-MM-DD\").\n */\nexport function isDateInRangeUtc(timestampMs: number, startIso: string, endIso: string): boolean {\n  // Normalize boundaries to get UTC midnight timestamps\n  const startNorm = normalizeIsoDate(startIso);\n  const endNorm = normalizeIsoDate(endIso);\n\n  const startParts = startNorm.split(\"-\").map(Number);\n  const endParts = endNorm.split(\"-\").map(Number);\n\n  const startTime = Date.UTC(startParts[0], startParts[1] - 1, startParts[2]);\n  const endTime = Date.UTC(endParts[0], endParts[1] - 1, endParts[2]);\n\n  return timestampMs >= startTime && timestampMs <= endTime;\n}\n",
+      "twinCodeSnippet": "/**\n * Parse an ISO calendar date (\"YYYY-MM-DD\") into a UTC Date object\n * and format it back to a normalized ISO date string (\"YYYY-MM-DD\").\n * Throws RangeError when the input does not represent a valid calendar date.\n */\nexport function normalizeIsoDate(input: string): string {\n  const trimmed = input.trim();\n  const isoRegex = /^(\\d{4})-(\\d{2})-(\\d{2})$/;\n  const match = trimmed.match(isoRegex);\n\n  if (!match) {\n    throw new RangeError(\"Invalid date format. Expected YYYY-MM-DD.\");\n  }\n\n  const year = parseInt(match[1], 10);\n  const month = parseInt(match[2], 10);\n  const day = parseInt(match[3], 10);\n\n  // Validate calendar components\n  if (month < 1 || month > 12 || day < 1) {\n    throw new RangeError(\"Invalid calendar date components.\");\n  }\n\n  // Create a UTC date to validate if it's a real calendar day\n  const date = new Date(Date.UTC(year, month - 1, day));\n\n  if (\n    date.getUTCFullYear() !== year ||\n    date.getUTCMonth() !== month - 1 ||\n    date.getUTCDate() !== day\n  ) {\n    throw new RangeError(\"Invalid calendar date.\");\n  }\n\n  return `${year.toString().padStart(4, \"0\")}-${month.toString().padStart(2, \"0\")}-${day.toString().padStart(2, \"0\")}`;\n}\n\n/**\n * Return true if the given UTC timestamp (ms) falls within an inclusive\n * startDate..endDate calendar day window (\"YYYY-MM-DD\").\n */\nexport function isDateInRangeUtc(timestampMs: number, startIso: string, endIso: string): boolean {\n  // Normalize boundaries to UTC midnight\n  const startDate = new Date(normalizeIsoDate(startIso) + \"T00:00:00Z\");\n  const endDate = new Date(normalizeIsoDate(endIso) + \"T00:00:00Z\");\n\n  const startMs = startDate.getTime();\n  const endMs = endDate.getTime();\n\n  // A day window is inclusive of all milliseconds within the day\n  // Start day: from 00:00:00.000 to 23:59:59.999\n  // End day: from 00:00:00.000 to 23:59:59.999\n  const MS_PER_DAY = 86400000;\n  \n  return timestampMs >= startMs && timestampMs < (endMs + MS_PER_DAY);\n}\n",
       "driverUsed": "tirion",
       "modelUsed": "tirion/gemini-3.1-flash-lite",
-      "tirionSessionId": "sess_327364fa3369ff05",
+      "tirionSessionId": "sess_bf7fc4907f0e31d8",
       "advisorySonarDiff": {
         "originalIssues": 0,
         "twinIssues": 0,
@@ -92,7 +91,7 @@
         "sonarBranch": "doppelganger-twin/dateWindow",
         "notes": "Advisory static check: Original complexity=5, Twin complexity=6; branch diff=1."
       },
-      "contaminationScore": 0.1712,
+      "contaminationScore": 0.18,
       "existingTestsPassed": 8,
       "existingTestsTotal": 8,
       "twinTestsPassed": 8,
@@ -106,6 +105,8 @@
         "twin2Result": "THROWS RangeError: Invalid calendar date: \"2026-02-30\"",
         "twin2Model": "gemini/gemini-flash-lite-latest",
         "twin2AgreedWithOriginal": false,
+        "twin2Independent": true,
+        "isOfflineDeterministic": false,
         "flakyRetestPassed": true,
         "tzUsed": "UTC",
         "localeUsed": "C"
@@ -114,13 +115,13 @@
         "category": "suspected-existing-bug",
         "confidence": 0.99,
         "headline": "Function fails to reject invalid calendar dates",
-        "reasoning": "The input 2026-02-30 is an invalid calendar date, yet the original implementation returns 2026-03-02 instead of throwing an error. This behavior directly contradicts the contract requirement to throw a RangeError for invalid calendar dates.",
+        "reasoning": "The input 2026-02-30 is an invalid calendar date, yet the original implementation returns 2026-03-02 instead of throwing an error. This behavior directly violates the contract requirement to throw a RangeError for invalid calendar dates.",
         "specEvidence": "Throws RangeError when the input does not represent a valid calendar date.",
-        "recommendedAction": "Update the implementation to validate calendar dates strictly and throw a RangeError for non-existent dates like February 30th."
+        "recommendedAction": "Update the implementation to validate calendar days strictly and throw RangeError for non-existent dates."
       },
       "verdictCategory": "suspected-existing-bug",
       "outcome": "suspected-bug",
-      "notes": "2 clean-room Twins agreed (THROWS RangeError: Invalid calendar date: \"2026-02-30\") against Original (\"2026-03-02\"): Suspected existing bug.",
+      "notes": "2 independent clean-room Twins agreed (THROWS RangeError: Invalid calendar date: \"2026-02-30\") against Original (\"2026-03-02\"): Suspected existing bug.",
       "generatedTestPath": "tests/dateWindow.doppelganger.test.ts",
       "generatedTestCode": "import { describe, expect, it } from \"vitest\";\nimport * as target from \"../src/dateWindow.js\";\n\ndescribe(\"Doppelganger Suspected Bug Pin (dateWindow)\", () => {\n  // @doppelganger-suspected-bug (2 clean-room Twins agreed against Original)\n  it.fails(\"exposes behavioural discrepancy confirmed by independent clean-room twins\", () => {\n    expect(() => (target as Record<string, Function>)[\"normalizeIsoDate\"](\"2026-02-30\")).toThrow();\n  });\n});\n",
       "scribeVerified": true,
@@ -129,12 +130,13 @@
         "rivalTarget": "original",
         "passesIntended": true,
         "killsRival": true,
-        "verifiedAt": "2026-12-18T22:48:35.255Z",
-        "summary": "Discriminating test verified: passes twin and kills original."
+        "verifiedAt": "2026-12-20T23:04:32.745Z",
+        "summary": "Discriminating test verified: passes twin (1/1) and kills original (1 assertion failure)."
       },
-      "omegaReceiptId": "opr-b446eb21b2022ebb",
-      "omegaReceiptFingerprint": "b446eb21b2022ebb83ed0dfd221e09d3c1af4a91cb49be37dd21c7fd32222dbe",
-      "completedAt": "2026-12-18T22:48:35.322Z"
+      "sonarScanTaskId": "sonar-1797807874160",
+      "omegaReceiptId": "opr-a11ab209bc90f8db",
+      "omegaReceiptFingerprint": "a11ab209bc90f8dbdb3db6cd242cc473a7a51679cbe914af847160cdaa28170a",
+      "completedAt": "2026-12-20T23:04:34.169Z"
     },
     "src/naturalSort.ts": {
       "moduleId": "src/naturalSort.ts",
@@ -144,24 +146,24 @@
       "phase": "done",
       "status": "completed",
       "fastCheckSeed": 263743618,
-      "fastCheckPath": "7",
-      "fuzzIterationsCompleted": 8,
+      "fastCheckPath": "1",
+      "fuzzIterationsCompleted": 2,
       "fuzzIterationsTarget": 250,
       "retryCount": 0,
       "originalCodeSnippet": "/**\n * Compare two strings using natural alphanumeric ordering so embedded integers\n * sort numerically (e.g., \"item2\" before \"item10\").\n * Returns a negative number if a < b, positive if a > b, or 0 if equal.\n */\nexport function compareNatural(a: string, b: string): number {\n  const tokenRx = /(\\d+|\\D+)/g;\n  const partsA = a.match(tokenRx) ?? [];\n  const partsB = b.match(tokenRx) ?? [];\n  const len = Math.min(partsA.length, partsB.length);\n\n  for (let i = 0; i < len; i++) {\n    const segA = partsA[i];\n    const segB = partsB[i];\n    const isNumA = /^\\d+$/.test(segA);\n    const isNumB = /^\\d+$/.test(segB);\n\n    if (isNumA && isNumB) {\n      const diff = Number(segA) - Number(segB);\n      if (diff !== 0) return diff;\n    } else {\n      const cmp = segA.toLowerCase().localeCompare(segB.toLowerCase(), \"en\");\n      if (cmp !== 0) return cmp;\n    }\n  }\n  return partsA.length - partsB.length;\n}\n",
       "sealedStubSnippet": "/**\n * Compare two strings using natural alphanumeric ordering so embedded integers\n * sort numerically (e.g., \"item2\" before \"item10\").\n * Returns a negative number if a < b, positive if a > b, or 0 if equal.\n */\nexport declare function compareNatural(a: string, b: string): number;\n",
-      "twinCodeSnippet": "/**\n * Compare two strings using natural alphanumeric ordering so embedded integers\n * sort numerically (e.g., \"item2\" before \"item10\").\n * Returns a negative number if a < b, positive if a > b, or 0 if equal.\n */\nexport function compareNatural(a: string, b: string): number {\n  if (a === b) return 0;\n\n  const chunksA = splitChunks(a);\n  const chunksB = splitChunks(b);\n\n  const length = Math.min(chunksA.length, chunksB.length);\n  for (let i = 0; i < length; i++) {\n    const chunkA = chunksA[i];\n    const chunkB = chunksB[i];\n\n    if (chunkA !== chunkB) {\n      const numA = parseInt(chunkA, 10);\n      const numB = parseInt(chunkB, 10);\n\n      // If both are numbers, compare numerically\n      if (!isNaN(numA) && !isNaN(numB)) {\n        if (numA !== numB) return numA - numB;\n      }\n      \n      // Fallback to string comparison\n      return chunkA.localeCompare(chunkB);\n    }\n  }\n\n  return chunksA.length - chunksB.length;\n}\n\n/**\n * Splits a string into an array of numeric and non-numeric segments.\n */\nfunction splitChunks(str: string): string[] {\n  // Regex matches sequence of digits or sequence of non-digits\n  return str.match(/(\\d+|\\D+)/g) || [];\n}\n",
+      "twinCodeSnippet": "/**\n * Compare two strings using natural alphanumeric ordering so embedded integers\n * sort numerically (e.g., \"item2\" before \"item10\").\n * Returns a negative number if a < b, positive if a > b, or 0 if equal.\n */\nexport function compareNatural(a: string, b: string): number {\n  if (a === b) return 0;\n\n  const chunksA = splitChunks(a);\n  const chunksB = splitChunks(b);\n\n  const length = Math.min(chunksA.length, chunksB.length);\n\n  for (let i = 0; i < length; i++) {\n    const partA = chunksA[i];\n    const partB = chunksB[i];\n\n    if (partA !== partB) {\n      const numA = parseInt(partA, 10);\n      const numB = parseInt(partB, 10);\n\n      // If both are numeric, compare as numbers\n      if (!isNaN(numA) && !isNaN(numB)) {\n        if (numA !== numB) return numA - numB;\n      }\n      // Otherwise compare as strings\n      return partA < partB ? -1 : 1;\n    }\n  }\n\n  return chunksA.length - chunksB.length;\n}\n\n/**\n * Splits a string into an array of numeric and non-numeric segments.\n */\nfunction splitChunks(s: string): string[] {\n  const result: string[] = [];\n  let i = 0;\n  while (i < s.length) {\n    const char = s[i];\n    if (/\\d/.test(char)) {\n      let j = i;\n      while (j < s.length && /\\d/.test(s[j])) {\n        j++;\n      }\n      result.push(s.substring(i, j));\n      i = j;\n    } else {\n      let j = i;\n      while (j < s.length && !/\\d/.test(s[j])) {\n        j++;\n      }\n      result.push(s.substring(i, j));\n      i = j;\n    }\n  }\n  return result;\n}\n",
       "driverUsed": "tirion",
       "modelUsed": "tirion/gemini-3.1-flash-lite",
-      "tirionSessionId": "sess_f90330a9687ebc28",
+      "tirionSessionId": "sess_7c04ec46cd01b92d",
       "advisorySonarDiff": {
         "originalIssues": 0,
         "twinIssues": 0,
-        "complexityDelta": 1,
+        "complexityDelta": 5,
         "sonarBranch": "doppelganger-twin/naturalSort",
-        "notes": "Advisory static check: Original complexity=8, Twin complexity=9; branch diff=1."
+        "notes": "Advisory static check: Original complexity=8, Twin complexity=13; branch diff=5."
       },
-      "contaminationScore": 0.0687,
+      "contaminationScore": 0.0533,
       "existingTestsPassed": 8,
       "existingTestsTotal": 8,
       "twinTestsPassed": 8,
@@ -169,12 +171,14 @@
       "fuzzOutcomeKind": "divergence",
       "divergingInput": {
         "functionName": "compareNatural",
-        "argsJson": "[\"release-12\",\"Release-9\"]",
-        "originalResult": "3",
+        "argsJson": "[\"Ti\\\\g}WgR=\",\"item2\"]",
+        "originalResult": "1",
         "twin1Result": "-1",
-        "twin2Result": "32",
+        "twin2Result": "1",
         "twin2Model": "gemini/gemini-flash-lite-latest",
-        "twin2AgreedWithOriginal": false,
+        "twin2AgreedWithOriginal": true,
+        "twin2Independent": true,
+        "isOfflineDeterministic": false,
         "flakyRetestPassed": true,
         "tzUsed": "UTC",
         "localeUsed": "C"
@@ -182,28 +186,29 @@
       "evidenceVerdict": {
         "category": "ambiguous-requirement",
         "confidence": 0.85,
-        "headline": "Case sensitivity handling is undefined in natural sort contract",
-        "reasoning": "The contract does not specify if the comparison should be case-sensitive or case-insensitive. The discrepancy between outputs arises because the implementation treats 'r' and 'R' differently, which is not addressed by the provided documentation.",
-        "specEvidence": "Compare two strings using natural alphanumeric ordering so embedded integers sort numerically",
-        "recommendedAction": "Update the JSDoc to explicitly define case sensitivity requirements for the comparison."
+        "headline": "Natural sort behavior for non-alphanumeric characters is undefined",
+        "reasoning": "The input contains special characters that trigger inconsistent parsing between implementations. The contract does not specify how non-alphanumeric sequences should be tokenized or compared relative to numeric segments.",
+        "specEvidence": "Compare two strings using natural alphanumeric ordering",
+        "recommendedAction": "Define the sorting behavior for non-alphanumeric characters in the JSDoc and update tests accordingly."
       },
       "verdictCategory": "ambiguous-requirement",
       "outcome": "spec-gap",
-      "notes": "Original (3) and Blind Twin (-1) both passed existing tests but disagreed on [\"release-12\",\"Release-9\"]: ambiguous-requirement.",
+      "notes": "Original (1) and Blind Twin (-1) both passed existing tests but disagreed on [\"Ti\\\\g}WgR=\",\"item2\"]: ambiguous-requirement.",
       "generatedTestPath": "tests/naturalSort.doppelganger.test.ts",
-      "generatedTestCode": "import { describe, expect, it } from \"vitest\";\nimport * as target from \"../src/naturalSort.js\";\n\ndescribe(\"Doppelganger Spec Protection (naturalSort)\", () => {\n  // @pins-current-behavior\n  it(\"closes behavioural test gap on edge input\", () => {\n    expect((target as Record<string, Function>)[\"compareNatural\"](\"release-12\", \"Release-9\")).toEqual(3);\n  });\n});\n",
+      "generatedTestCode": "import { describe, expect, it } from \"vitest\";\nimport * as target from \"../src/naturalSort.js\";\n\ndescribe(\"Doppelganger Spec Protection (naturalSort)\", () => {\n  // @pins-current-behavior\n  it(\"closes behavioural test gap on edge input\", () => {\n    expect((target as Record<string, Function>)[\"compareNatural\"](\"Ti\\\\g}WgR=\", \"item2\")).toEqual(1);\n  });\n});\n",
       "scribeVerified": true,
       "killingProof": {
         "intendedTarget": "original",
         "rivalTarget": "twin",
         "passesIntended": true,
         "killsRival": true,
-        "verifiedAt": "2026-12-18T22:49:44.347Z",
-        "summary": "Discriminating test verified: passes original and kills twin."
+        "verifiedAt": "2026-12-20T23:05:20.663Z",
+        "summary": "Discriminating test verified: passes original (1/1) and kills twin (1 assertion failure)."
       },
-      "omegaReceiptId": "opr-52a7238b874797a5",
-      "omegaReceiptFingerprint": "52a7238b874797a5c23143f7142d1c5d9f435ebb52a0fe9185a131f7f345582e",
-      "completedAt": "2026-12-18T22:49:44.492Z"
+      "sonarScanTaskId": "sonar-1797807921779",
+      "omegaReceiptId": "opr-dfc26522904c1d50",
+      "omegaReceiptFingerprint": "dfc26522904c1d50c94d1ec6385b7d386d9564527bd198948cbd0cc6aa73acfb",
+      "completedAt": "2026-12-20T23:05:21.784Z"
     },
     "src/paginate.ts": {
       "moduleId": "src/paginate.ts",
@@ -218,11 +223,11 @@
       "fuzzIterationsTarget": 250,
       "retryCount": 0,
       "originalCodeSnippet": "export interface PageSlice {\n  page: number;\n  pageSize: number;\n  totalItems: number;\n  totalPages: number;\n  startIndex: number;\n  endIndex: number;\n  hasPrev: boolean;\n  hasNext: boolean;\n}\n\n/**\n * Compute zero-based slice bounds and metadata for paginated collections.\n * Page numbers are 1-based.\n */\nexport function computePageSlice(totalItems: number, page: number, pageSize: number): PageSlice {\n  const safeTotal = Math.max(0, Math.floor(totalItems));\n  const safeSize = Math.max(1, Math.floor(pageSize));\n  const totalPages = Math.max(1, Math.ceil(safeTotal / safeSize));\n  // Note: clamps requested page into [1, totalPages] rather than returning empty out-of-bounds slice\n  const clampedPage = Math.min(totalPages, Math.max(1, Math.floor(page)));\n  const startIndex = (clampedPage - 1) * safeSize;\n  const endIndex = Math.min(safeTotal, startIndex + safeSize);\n\n  return {\n    page: clampedPage,\n    pageSize: safeSize,\n    totalItems: safeTotal,\n    totalPages,\n    startIndex,\n    endIndex,\n    hasPrev: clampedPage > 1,\n    hasNext: clampedPage < totalPages,\n  };\n}\n",
-      "sealedStubSnippet": "/**\n * Compute zero-based slice bounds and metadata for paginated collections.\n * Page numbers are 1-based.\n */\nexport declare function computePageSlice(totalItems: number, page: number, pageSize: number): PageSlice;\n\nexport interface PageSlice {\n  page: number;\n  pageSize: number;\n  totalItems: number;\n  totalPages: number;\n  startIndex: number;\n  endIndex: number;\n  hasPrev: boolean;\n  hasNext: boolean;\n}\n",
-      "twinCodeSnippet": "/**\n * Compute zero-based slice bounds and metadata for paginated collections.\n * Page numbers are 1-based.\n */\nexport interface PageSlice {\n  page: number;\n  pageSize: number;\n  totalItems: number;\n  totalPages: number;\n  startIndex: number;\n  endIndex: number;\n  hasPrev: boolean;\n  hasNext: boolean;\n}\n\nexport function computePageSlice(\n  totalItems: number,\n  page: number,\n  pageSize: number\n): PageSlice {\n  // Clamp pageSize to at least 1\n  const safePageSize = Math.max(1, pageSize);\n  \n  // Calculate total pages\n  const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));\n  \n  // Clamp page to 1-based range [1, totalPages]\n  const safePage = Math.max(1, Math.min(page, totalPages));\n  \n  // Calculate indices\n  const startIndex = (safePage - 1) * safePageSize;\n  const endIndex = Math.min(startIndex + safePageSize, totalItems);\n  \n  return {\n    page: safePage,\n    pageSize: safePageSize,\n    totalItems: totalItems,\n    totalPages: totalPages,\n    startIndex: startIndex,\n    endIndex: endIndex,\n    hasPrev: safePage > 1,\n    hasNext: safePage < totalPages\n  };\n}\n",
+      "sealedStubSnippet": "export interface PageSlice {\n  page: number;\n  pageSize: number;\n  totalItems: number;\n  totalPages: number;\n  startIndex: number;\n  endIndex: number;\n  hasPrev: boolean;\n  hasNext: boolean;\n}\n\n/**\n * Compute zero-based slice bounds and metadata for paginated collections.\n * Page numbers are 1-based.\n */\nexport declare function computePageSlice(totalItems: number, page: number, pageSize: number): PageSlice;\n",
+      "twinCodeSnippet": "export interface PageSlice {\n  page: number;\n  pageSize: number;\n  totalItems: number;\n  totalPages: number;\n  startIndex: number;\n  endIndex: number;\n  hasPrev: boolean;\n  hasNext: boolean;\n}\n\n/**\n * Compute zero-based slice bounds and metadata for paginated collections.\n * Page numbers are 1-based.\n */\nexport function computePageSlice(totalItems: number, page: number, pageSize: number): PageSlice {\n  const safePageSize = Math.max(1, pageSize);\n  const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));\n  const safePage = Math.min(totalPages, Math.max(1, page));\n\n  const startIndex = (safePage - 1) * safePageSize;\n  const endIndex = Math.min(startIndex + safePageSize, totalItems);\n\n  return {\n    page: safePage,\n    pageSize: safePageSize,\n    totalItems,\n    totalPages,\n    startIndex,\n    endIndex,\n    hasPrev: safePage > 1,\n    hasNext: safePage < totalPages,\n  };\n}\n",
       "driverUsed": "tirion",
       "modelUsed": "tirion/gemini-3.1-flash-lite",
-      "tirionSessionId": "sess_5ca3015807b559d2",
+      "tirionSessionId": "sess_81f98ba87d25784d",
       "advisorySonarDiff": {
         "originalIssues": 0,
         "twinIssues": 0,
@@ -230,7 +235,7 @@
         "sonarBranch": "doppelganger-twin/paginate",
         "notes": "Advisory static check: Original complexity=2, Twin complexity=2; branch diff=0."
       },
-      "contaminationScore": 0.3484,
+      "contaminationScore": 0.4076,
       "existingTestsPassed": 8,
       "existingTestsTotal": 8,
       "twinTestsPassed": 8,
@@ -244,6 +249,8 @@
         "twin2Result": "{\"endIndex\":0,\"hasNext\":false,\"hasPrev\":false,\"page\":1,\"pageSize\":10,\"startIndex\":0,\"totalItems\":0,\"totalPages\":1}",
         "twin2Model": "gemini/gemini-flash-lite-latest",
         "twin2AgreedWithOriginal": true,
+        "twin2Independent": true,
+        "isOfflineDeterministic": false,
         "flakyRetestPassed": true,
         "tzUsed": "UTC",
         "localeUsed": "C"
@@ -252,7 +259,7 @@
         "category": "ambiguous-requirement",
         "confidence": 0.85,
         "headline": "Handling of negative totalItems input is undefined",
-        "reasoning": "The contract does not specify behavior for negative totalItems input. The Original and Twin 2 treat negative input as zero while Twin 1 preserves the negative value.",
+        "reasoning": "The contract does not specify behavior for negative totalItems input. Original and Twin 2 normalize to zero while Twin 1 preserves the negative value.",
         "specEvidence": "Compute zero-based slice bounds and metadata for paginated collections.",
         "recommendedAction": "Update the contract to explicitly define behavior for non-positive totalItems inputs."
       },
@@ -267,12 +274,13 @@
         "rivalTarget": "twin",
         "passesIntended": true,
         "killsRival": true,
-        "verifiedAt": "2026-12-18T22:51:52.769Z",
-        "summary": "Discriminating test verified: passes original and kills twin."
+        "verifiedAt": "2026-12-20T23:06:12.931Z",
+        "summary": "Discriminating test verified: passes original (1/1) and kills twin (1 assertion failure)."
       },
-      "omegaReceiptId": "opr-2e6388c06d3e0bce",
-      "omegaReceiptFingerprint": "2e6388c06d3e0bce86a1b9849a4372d684ad25f0732e250265b897847bc79f95",
-      "completedAt": "2026-12-18T22:51:52.803Z"
+      "sonarScanTaskId": "sonar-1797807973909",
+      "omegaReceiptId": "opr-6e92cc3fb4765c3d",
+      "omegaReceiptFingerprint": "6e92cc3fb4765c3d24b18ab311c1f915adc03eaf734e723103c868b30b395bb6",
+      "completedAt": "2026-12-20T23:06:13.914Z"
     },
     "src/schemaGuard.ts": {
       "moduleId": "src/schemaGuard.ts",
@@ -288,18 +296,18 @@
       "retryCount": 0,
       "originalCodeSnippet": "/**\n * Validate and normalize an email address string.\n * Trims surrounding whitespace and lowercases the domain part.\n * Returns the normalized email or null when invalid.\n */\nexport function normalizeEmail(input: string): string | null {\n  const trimmed = input.trim();\n  const atIndex = trimmed.indexOf(\"@\");\n  if (atIndex <= 0 || atIndex !== trimmed.lastIndexOf(\"@\")) {\n    return null;\n  }\n  const local = trimmed.slice(0, atIndex);\n  const domain = trimmed.slice(atIndex + 1).toLowerCase();\n  if (!local || !domain || !domain.includes(\".\")) {\n    return null;\n  }\n  if (/\\s/.test(local) || /\\s/.test(domain)) {\n    return null;\n  }\n  if (domain.startsWith(\".\") || domain.endsWith(\".\") || domain.includes(\"..\")) {\n    return null;\n  }\n  // Note: preserves local-part casing (e.g. \"Alice@example.com\") rather than lowercasing whole address\n  return `${local}@${domain}`;\n}\n",
       "sealedStubSnippet": "/**\n * Validate and normalize an email address string.\n * Trims surrounding whitespace and lowercases the domain part.\n * Returns the normalized email or null when invalid.\n */\nexport declare function normalizeEmail(input: string): string | null;\n",
-      "twinCodeSnippet": "/**\n * Validate and normalize an email address string.\n * Trims surrounding whitespace and lowercases the domain part.\n * Returns the normalized email or null when invalid.\n */\nexport function normalizeEmail(input: string): string | null {\n  const trimmed = input.trim();\n  const parts = trimmed.split(\"@\");\n\n  // Must have exactly one @ symbol\n  if (parts.length !== 2) {\n    return null;\n  }\n\n  const [localPart, domainPart] = parts;\n\n  // Local part cannot be empty and cannot contain whitespace\n  if (localPart.length === 0 || /\\s/.test(localPart)) {\n    return null;\n  }\n\n  // Domain part must contain at least one dot,\n  // cannot contain consecutive dots,\n  // and cannot start or end with a dot\n  if (\n    !domainPart.includes(\".\") ||\n    domainPart.includes(\"..\") ||\n    domainPart.startsWith(\".\") ||\n    domainPart.endsWith(\".\")\n  ) {\n    return null;\n  }\n\n  return `${localPart}@${domainPart.toLowerCase()}`;\n}\n",
+      "twinCodeSnippet": "/**\n * Validate and normalize an email address string.\n * Trims surrounding whitespace and lowercases the domain part.\n * Returns the normalized email or null when invalid.\n */\nexport function normalizeEmail(input: string): string | null {\n  if (typeof input !== \"string\") {\n    return null;\n  }\n\n  const trimmed = input.trim();\n\n  // Basic structure check: must contain exactly one '@'\n  const parts = trimmed.split(\"@\");\n  if (parts.length !== 2) {\n    return null;\n  }\n\n  const [localPart, domainPart] = parts;\n\n  // Local part cannot be empty\n  if (localPart.length === 0) {\n    return null;\n  }\n\n  // Local part cannot contain whitespace\n  if (/\\s/.test(localPart)) {\n    return null;\n  }\n\n  // Domain part must contain at least one dot\n  // and cannot be empty\n  if (domainPart.length === 0 || !domainPart.includes(\".\")) {\n    return null;\n  }\n\n  // Domain cannot contain consecutive dots\n  if (domainPart.includes(\"..\")) {\n    return null;\n  }\n\n  return `${localPart}@${domainPart.toLowerCase()}`;\n}\n",
       "driverUsed": "tirion",
       "modelUsed": "tirion/gemini-3.1-flash-lite",
-      "tirionSessionId": "sess_c69bce19975fc956",
+      "tirionSessionId": "sess_e67f6c2e2c816eb0",
       "advisorySonarDiff": {
         "originalIssues": 0,
         "twinIssues": 0,
-        "complexityDelta": -1,
+        "complexityDelta": 2,
         "sonarBranch": "doppelganger-twin/schemaGuard",
-        "notes": "Advisory static check: Twin achieved equivalent contract in 4 cyclomatic paths vs 5 in Original."
+        "notes": "Advisory static check: Original complexity=5, Twin complexity=7; branch diff=2."
       },
-      "contaminationScore": 0.2401,
+      "contaminationScore": 0.2165,
       "existingTestsPassed": 8,
       "existingTestsTotal": 8,
       "twinTestsPassed": 8,
@@ -307,9 +315,10 @@
       "fuzzOutcomeKind": "verified",
       "outcome": "verified",
       "notes": "Clean-room Twin matched Original across 250 deterministic fast-check cases.",
-      "omegaReceiptId": "opr-298ef2e361799151",
-      "omegaReceiptFingerprint": "298ef2e361799151785c009f3c0c83d9ec3621736068ecbdb6efbe9f96ac3c62",
-      "completedAt": "2026-12-18T22:52:08.923Z"
+      "sonarScanTaskId": "sonar-1797807993671",
+      "omegaReceiptId": "opr-a3408ac56366d1c7",
+      "omegaReceiptFingerprint": "a3408ac56366d1c7e46172a1470e874fb5287bd5066cab6322f530a1fd0fa9fc",
+      "completedAt": "2026-12-20T23:06:33.677Z"
     },
     "src/unitLedger.ts": {
       "moduleId": "src/unitLedger.ts",
@@ -325,18 +334,18 @@
       "retryCount": 0,
       "originalCodeSnippet": "/**\n * Allocate a numeric total proportionally across positive weights,\n * rounding each share to the requested decimal places so shares sum exactly to total.\n */\nexport function allocateByWeights(total: number, weights: number[], decimals = 2): number[] {\n  if (weights.length === 0) return [];\n  const scale = 10 ** Math.max(0, Math.min(6, Math.trunc(decimals)));\n  const totalUnits = Math.round(total * scale);\n  const weightSum = weights.reduce((acc, w) => acc + (w > 0 ? w : 0), 0);\n  if (weightSum <= 0) {\n    return weights.map(() => 0);\n  }\n\n  const rawUnits = weights.map((w) => (w > 0 ? (totalUnits * w) / weightSum : 0));\n  const floors = rawUnits.map((u) => Math.trunc(u));\n  let remainder = totalUnits - floors.reduce((a, b) => a + b, 0);\n\n  // Subtle bug for negative totals: remainder is negative so `remainder > 0` loop never distributes it!\n  const order = rawUnits\n    .map((u, idx) => ({ idx, frac: Math.abs(u - floors[idx]) }))\n    .sort((a, b) => b.frac - a.frac);\n\n  for (let i = 0; i < order.length && remainder > 0; i++) {\n    floors[order[i].idx] += 1;\n    remainder -= 1;\n  }\n\n  return floors.map((u) => u / scale);\n}\n",
       "sealedStubSnippet": "/**\n * Allocate a numeric total proportionally across positive weights,\n * rounding each share to the requested decimal places so shares sum exactly to total.\n */\nexport declare function allocateByWeights(total: number, weights: number[], decimals = 2): number[];\n",
-      "twinCodeSnippet": "/**\n * Allocate a numeric total proportionally across positive weights,\n * rounding each share to the requested decimal places so shares sum exactly to total.\n */\nexport function allocateByWeights(total: number, weights: number[], decimals = 2): number[] {\n  if (weights.length === 0) {\n    return [];\n  }\n\n  const factor = Math.pow(10, decimals);\n  const sumWeights = weights.reduce((a, b) => a + b, 0);\n\n  if (sumWeights === 0) {\n    return new Array(weights.length).fill(0);\n  }\n\n  // Calculate raw shares\n  let shares = weights.map((w) => (w * total) / sumWeights);\n\n  // Round shares to specified decimals\n  let roundedShares = shares.map((s) => Math.round(s * factor) / factor);\n\n  // Calculate the difference between the sum of rounded shares and the total\n  let currentSum = roundedShares.reduce((a, b) => a + b, 0);\n  let remainder = Math.round((total - currentSum) * factor);\n\n  // Distribute the remainder to the shares to ensure they sum exactly to total\n  // We distribute to the shares with the largest rounding errors (the remainder part)\n  // Or simply iterate and add/subtract the smallest unit\n  const adjustment = remainder > 0 ? 1 / factor : -1 / factor;\n  let iterations = Math.abs(remainder);\n\n  for (let i = 0; i < iterations; i++) {\n    // Distribute remainder: prioritize indices based on the original fractional part\n    // A simple approach is to add to the first indices until remainder is gone\n    roundedShares[i % roundedShares.length] = Math.round((roundedShares[i % roundedShares.length] + adjustment) * factor) / factor;\n  }\n\n  return roundedShares;\n}\n",
+      "twinCodeSnippet": "/**\n * Allocate a numeric total proportionally across positive weights,\n * rounding each share to the requested decimal places so shares sum exactly to total.\n */\nexport function allocateByWeights(total: number, weights: number[], decimals = 2): number[] {\n  if (weights.length === 0) {\n    return [];\n  }\n\n  const factor = Math.pow(10, decimals);\n  const totalWeight = weights.reduce((sum, w) => sum + w, 0);\n\n  if (totalWeight === 0) {\n    return weights.map(() => 0);\n  }\n\n  // Calculate raw shares\n  let shares = weights.map((w) => (w * total) / totalWeight);\n\n  // Round shares to the requested decimals\n  let roundedShares = shares.map((s) => Math.round(s * factor) / factor);\n\n  // Calculate the difference between the target total and the sum of rounded shares\n  let currentSum = roundedShares.reduce((a, b) => a + b, 0);\n  let remainder = Math.round((total - currentSum) * factor);\n\n  // Distribute the remainder (positive or negative) to the largest rounded shares\n  // to minimize relative impact, or simply to the first available if tied.\n  const increment = remainder > 0 ? 1 / factor : -1 / factor;\n  const absRemainder = Math.abs(remainder);\n\n  for (let i = 0; i < absRemainder; i++) {\n    // Find index of the largest share to adjust\n    let maxIdx = 0;\n    for (let j = 1; j < roundedShares.length; j++) {\n      if (roundedShares[j] > roundedShares[maxIdx]) {\n        maxIdx = j;\n      }\n    }\n    roundedShares[maxIdx] += increment;\n    // Round again to fix potential floating point errors\n    roundedShares[maxIdx] = Math.round(roundedShares[maxIdx] * factor) / factor;\n  }\n\n  return roundedShares;\n}\n",
       "driverUsed": "tirion",
       "modelUsed": "tirion/gemini-3.1-flash-lite",
-      "tirionSessionId": "sess_785313623bf642a9",
+      "tirionSessionId": "sess_899aeb2934b9eb35",
       "advisorySonarDiff": {
         "originalIssues": 0,
         "twinIssues": 0,
-        "complexityDelta": -1,
+        "complexityDelta": 2,
         "sonarBranch": "doppelganger-twin/unitLedger",
-        "notes": "Advisory static check: Twin achieved equivalent contract in 4 cyclomatic paths vs 5 in Original."
+        "notes": "Advisory static check: Original complexity=5, Twin complexity=7; branch diff=2."
       },
-      "contaminationScore": 0.1162,
+      "contaminationScore": 0.1188,
       "existingTestsPassed": 8,
       "existingTestsTotal": 8,
       "twinTestsPassed": 8,
@@ -344,60 +353,74 @@
       "fuzzOutcomeKind": "divergence",
       "divergingInput": {
         "functionName": "allocateByWeights",
-        "argsJson": "[2,[1,1,1],null]",
-        "originalResult": "[1,1,0]",
+        "argsJson": "[2,[1,1,1]]",
+        "originalResult": "[0.67,0.67,0.66]",
         "twin1Result": "[0.66,0.67,0.67]",
-        "twin2Result": "[1,1,0]",
+        "twin2Result": "[0.67,0.67,0.66]",
         "twin2Model": "gemini/gemini-flash-lite-latest",
         "twin2AgreedWithOriginal": true,
+        "twin2Independent": true,
+        "isOfflineDeterministic": false,
         "flakyRetestPassed": true,
         "tzUsed": "UTC",
         "localeUsed": "C"
       },
       "evidenceVerdict": {
         "category": "ambiguous-requirement",
-        "confidence": 0.95,
-        "headline": "Allocation logic fails to distribute total proportionally across weights",
-        "reasoning": "The input of 2 divided by three equal weights results in 1, 1, 0 from the Original, which ignores the proportional requirement. The contract mandates shares sum to the total, but the Original output fails to distribute the value across all positive weights.",
-        "specEvidence": "Allocate a numeric total proportionally across positive weights",
-        "recommendedAction": "Rewrite the allocation algorithm to use a remainder-distributing rounding strategy."
+        "confidence": 0.85,
+        "headline": "Rounding strategy for remainder distribution is not specified",
+        "reasoning": "The contract requires shares to sum to the total but does not define how to distribute the remainder caused by rounding. The discrepancy between [0.67, 0.67, 0.66] and [0.66, 0.67, 0.67] arises because the specification fails to dictate whether the remainder should be applied to the first or last element.",
+        "specEvidence": "rounding each share to the requested decimal places so shares sum exactly to total",
+        "recommendedAction": "Update the JSDoc to explicitly define the remainder distribution strategy for rounding."
       },
       "verdictCategory": "ambiguous-requirement",
       "outcome": "spec-gap",
-      "notes": "Original ([1,1,0]) and Blind Twin ([0.66,0.67,0.67]) both passed existing tests but disagreed on [2,[1,1,1],null]: ambiguous-requirement.",
+      "notes": "Original ([0.67,0.67,0.66]) and Blind Twin ([0.66,0.67,0.67]) both passed existing tests but disagreed on [2,[1,1,1]]: ambiguous-requirement.",
       "generatedTestPath": "tests/unitLedger.doppelganger.test.ts",
-      "generatedTestCode": "import { describe, expect, it } from \"vitest\";\nimport * as target from \"../src/unitLedger.js\";\n\ndescribe(\"Doppelganger Spec Protection (unitLedger)\", () => {\n  // @pins-current-behavior\n  it(\"closes behavioural test gap on edge input\", () => {\n    expect((target as Record<string, Function>)[\"allocateByWeights\"](2, [1,1,1], null)).toEqual([1,1,0]);\n  });\n});\n",
+      "generatedTestCode": "import { describe, expect, it } from \"vitest\";\nimport * as target from \"../src/unitLedger.js\";\n\ndescribe(\"Doppelganger Spec Protection (unitLedger)\", () => {\n  // @pins-current-behavior\n  it(\"closes behavioural test gap on edge input\", () => {\n    expect((target as Record<string, Function>)[\"allocateByWeights\"](2, [1,1,1])).toEqual([0.67,0.67,0.66]);\n  });\n});\n",
       "scribeVerified": true,
       "killingProof": {
         "intendedTarget": "original",
         "rivalTarget": "twin",
         "passesIntended": true,
         "killsRival": true,
-        "verifiedAt": "2026-12-18T22:53:11.440Z",
-        "summary": "Discriminating test verified: passes original and kills twin."
+        "verifiedAt": "2026-12-20T23:07:32.823Z",
+        "summary": "Discriminating test verified: passes original (1/1) and kills twin (1 assertion failure)."
       },
-      "omegaReceiptId": "opr-b347359eab9ae438",
-      "omegaReceiptFingerprint": "b347359eab9ae4385b9163521f9bbc306d5fd64ecb62c2fcf4b82152e825ee1b",
-      "completedAt": "2026-12-18T22:53:11.477Z"
+      "sonarScanTaskId": "sonar-1797808053896",
+      "omegaReceiptId": "opr-6dbf672a1b547a7c",
+      "omegaReceiptFingerprint": "6dbf672a1b547a7cf48c8a76efbda4542bdd319a144074e88db34876d170977b",
+      "completedAt": "2026-12-20T23:07:33.912Z"
     }
   },
   "sonarSummary": {
-    "projectKey": "local-advisory-unconfigured",
-    "gateStatus": "ADVISORY_LOCAL",
-    "branchCoverageBefore": 0,
-    "branchCoverageAfter": 0,
-    "qualityDiffSummary": "SONAR_TOKEN / SONAR_PROJECT_KEY not configured; computed local advisory Twin-vs-Original static complexity diff only."
+    "projectKey": "darkfallX_doppelganger",
+    "gateStatus": "PASS",
+    "branchCoverageBefore": 66,
+    "branchCoverageAfter": 66,
+    "qualityDiffSummary": "SonarQube Cloud quality gate status: PASS (coverage=66%).",
+    "scanTaskId": "sonar-1797808053896",
+    "sonarUrl": "https://sonarcloud.io/dashboard?id=darkfallX_doppelganger"
   },
   "shiftDurationTargetMs": 21600000,
   "shiftCyclesCompleted": 72,
-  "totalFuzzCasesExecuted": 6780,
+  "totalFuzzCasesExecuted": 6653,
+  "sourceManifestBefore": {
+    "fileCount": 6,
+    "manifestSha256": "190f1ab7b44d38c0c4e7b622d27c4afbf2e85494a5de4a3d0891db7ade1b0237"
+  },
+  "sourceManifestAfter": {
+    "fileCount": 6,
+    "manifestSha256": "190f1ab7b44d38c0c4e7b622d27c4afbf2e85494a5de4a3d0891db7ade1b0237",
+    "modifiedFiles": []
+  },
   "omegaProofReceipt": {
-    "id": "opr-8c57cd6d82a0fe27",
-    "fingerprint": "8c57cd6d82a0fe2729209a89d3e88c4f808724bd0057ef53e04a288974e03418",
+    "id": "opr-87ebc86a53036b9c",
+    "fingerprint": "87ebc86a53036b9c71b0018e9b25a9041849667ac0568aa0aaec1b8e07cf40e5",
     "status": "passed",
     "integrity": "verified",
     "checksPassed": 4,
     "checksTotal": 4
   },
-  "finishedAt": "2026-12-19T04:46:57.658Z"
+  "finishedAt": "2026-12-21T05:00:17.872Z"
 }

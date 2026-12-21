@@ -260,9 +260,9 @@
         <span>Run verified-nightshift-6h</span>
         <span>Repo corekit-ts (local-snapshot..local-snapshot)</span>
         <span>Driver tirion / gemini</span>
-        <span>SonarQube ADVISORY_LOCAL</span>
+        <span>SonarQube PASS</span>
         <span>Crash recoveries 0</span>
-        <span>Omega receipt 8c57cd6d82a0 (verified)</span>
+        <span>Omega receipt 87ebc86a5303 (verified)</span>
       </div>
     </section>
 
@@ -278,7 +278,7 @@
         <header class="proof-head">
           <div>
             <h3>src/csvParser.ts <span class="domain-tag">File processing</span></h3>
-            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 344808828 · canary 0.26 · sha256:61f930107e</p>
+            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 344808828 · canary 0.21 · sha256:a95aa8003c</p>
           </div>
           <span class="pill pill-ok">Verified tight</span>
         </header>
@@ -291,7 +291,7 @@
         <header class="proof-head">
           <div>
             <h3>src/dateWindow.ts <span class="domain-tag">Date handling</span></h3>
-            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 752475423 · canary 0.17 · sha256:b446eb21b2</p>
+            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 752475423 · canary 0.18 · sha256:a11ab209bc</p>
           </div>
           <span class="pill pill-bug">Suspected existing bug</span>
         </header>
@@ -309,7 +309,7 @@
         <div class="evidence-box">
              <div class="meta-label">AI Evidence & Reasoning (99% confidence)</div>
              <p class="notes" style="margin:4px 0 6px"><strong>Function fails to reject invalid calendar dates</strong></p>
-             <p class="notes" style="margin:0">The input 2026-02-30 is an invalid calendar date, yet the original implementation returns 2026-03-02 instead of throwing an error. This behavior directly contradicts the contract requirement to throw a RangeError for invalid calendar dates.</p>
+             <p class="notes" style="margin:0">The input 2026-02-30 is an invalid calendar date, yet the original implementation returns 2026-03-02 instead of throwing an error. This behavior directly violates the contract requirement to throw a RangeError for invalid calendar dates.</p>
            </div>
         <div class="proof-strip">
              <span>Differential Killing Proof:</span>
@@ -336,25 +336,25 @@ describe(&quot;Doppelganger Suspected Bug Pin (dateWindow)&quot;, () =&gt; {
         <header class="proof-head">
           <div>
             <h3>src/naturalSort.ts <span class="domain-tag">Sorting &amp; text</span></h3>
-            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 263743618 · canary 0.07 · sha256:52a7238b87</p>
+            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 263743618 · canary 0.05 · sha256:dfc2652290</p>
           </div>
           <span class="pill pill-warn">Ambiguous requirement</span>
         </header>
         <div class="split-diff">
              <div class="diff-cell">
                <div class="meta-label">Original output</div>
-               <div class="diff-val">3</div>
+               <div class="diff-val">1</div>
              </div>
              <div class="diff-cell diff-twin">
-               <div class="meta-label">AI Twin output (Twin 2: 32)</div>
+               <div class="meta-label">AI Twin output (Twin 2: 1)</div>
                <div class="diff-val">-1</div>
              </div>
            </div>
-           <div class="input-bar"><code>compareNatural([&quot;release-12&quot;,&quot;Release-9&quot;])</code><span>TZ=UTC · LC_ALL=C · Deterministic</span></div>
+           <div class="input-bar"><code>compareNatural([&quot;Ti\\g}WgR=&quot;,&quot;item2&quot;])</code><span>TZ=UTC · LC_ALL=C · Deterministic</span></div>
         <div class="evidence-box">
              <div class="meta-label">AI Evidence & Reasoning (85% confidence)</div>
-             <p class="notes" style="margin:4px 0 6px"><strong>Case sensitivity handling is undefined in natural sort contract</strong></p>
-             <p class="notes" style="margin:0">The contract does not specify if the comparison should be case-sensitive or case-insensitive. The discrepancy between outputs arises because the implementation treats &#39;r&#39; and &#39;R&#39; differently, which is not addressed by the provided documentation.</p>
+             <p class="notes" style="margin:4px 0 6px"><strong>Natural sort behavior for non-alphanumeric characters is undefined</strong></p>
+             <p class="notes" style="margin:0">The input contains special characters that trigger inconsistent parsing between implementations. The contract does not specify how non-alphanumeric sequences should be tokenized or compared relative to numeric segments.</p>
            </div>
         <div class="proof-strip">
              <span>Differential Killing Proof:</span>
@@ -371,7 +371,7 @@ import * as target from &quot;../src/naturalSort.js&quot;;
 describe(&quot;Doppelganger Spec Protection (naturalSort)&quot;, () =&gt; {
   // @pins-current-behavior
   it(&quot;closes behavioural test gap on edge input&quot;, () =&gt; {
-    expect((target as Record&lt;string, Function&gt;)[&quot;compareNatural&quot;](&quot;release-12&quot;, &quot;Release-9&quot;)).toEqual(3);
+    expect((target as Record&lt;string, Function&gt;)[&quot;compareNatural&quot;](&quot;Ti\\g}WgR=&quot;, &quot;item2&quot;)).toEqual(1);
   });
 });
 </code></pre>
@@ -381,7 +381,7 @@ describe(&quot;Doppelganger Spec Protection (naturalSort)&quot;, () =&gt; {
         <header class="proof-head">
           <div>
             <h3>src/paginate.ts <span class="domain-tag">Pagination</span></h3>
-            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 345569266 · canary 0.35 · sha256:2e6388c06d</p>
+            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 345569266 · canary 0.41 · sha256:6e92cc3fb4</p>
           </div>
           <span class="pill pill-warn">Ambiguous requirement</span>
         </header>
@@ -399,7 +399,7 @@ describe(&quot;Doppelganger Spec Protection (naturalSort)&quot;, () =&gt; {
         <div class="evidence-box">
              <div class="meta-label">AI Evidence & Reasoning (85% confidence)</div>
              <p class="notes" style="margin:4px 0 6px"><strong>Handling of negative totalItems input is undefined</strong></p>
-             <p class="notes" style="margin:0">The contract does not specify behavior for negative totalItems input. The Original and Twin 2 treat negative input as zero while Twin 1 preserves the negative value.</p>
+             <p class="notes" style="margin:0">The contract does not specify behavior for negative totalItems input. Original and Twin 2 normalize to zero while Twin 1 preserves the negative value.</p>
            </div>
         <div class="proof-strip">
              <span>Differential Killing Proof:</span>
@@ -426,7 +426,7 @@ describe(&quot;Doppelganger Spec Protection (paginate)&quot;, () =&gt; {
         <header class="proof-head">
           <div>
             <h3>src/schemaGuard.ts <span class="domain-tag">Input validation</span></h3>
-            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 273482277 · canary 0.24 · sha256:298ef2e361</p>
+            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 273482277 · canary 0.22 · sha256:a3408ac563</p>
           </div>
           <span class="pill pill-ok">Verified tight</span>
         </header>
@@ -439,25 +439,25 @@ describe(&quot;Doppelganger Spec Protection (paginate)&quot;, () =&gt; {
         <header class="proof-head">
           <div>
             <h3>src/unitLedger.ts <span class="domain-tag">Calculations</span></h3>
-            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 502311044 · canary 0.12 · sha256:b347359eab</p>
+            <p class="mono-meta">Original 8/8 passed · AI Twin 8/8 passed · seed 502311044 · canary 0.12 · sha256:6dbf672a1b</p>
           </div>
           <span class="pill pill-warn">Ambiguous requirement</span>
         </header>
         <div class="split-diff">
              <div class="diff-cell">
                <div class="meta-label">Original output</div>
-               <div class="diff-val">[1,1,0]</div>
+               <div class="diff-val">[0.67,0.67,0.66]</div>
              </div>
              <div class="diff-cell diff-twin">
-               <div class="meta-label">AI Twin output (Twin 2: [1,1,0])</div>
+               <div class="meta-label">AI Twin output (Twin 2: [0.67,0.67,0.66])</div>
                <div class="diff-val">[0.66,0.67,0.67]</div>
              </div>
            </div>
-           <div class="input-bar"><code>allocateByWeights([2,[1,1,1],null])</code><span>TZ=UTC · LC_ALL=C · Deterministic</span></div>
+           <div class="input-bar"><code>allocateByWeights([2,[1,1,1]])</code><span>TZ=UTC · LC_ALL=C · Deterministic</span></div>
         <div class="evidence-box">
-             <div class="meta-label">AI Evidence & Reasoning (95% confidence)</div>
-             <p class="notes" style="margin:4px 0 6px"><strong>Allocation logic fails to distribute total proportionally across weights</strong></p>
-             <p class="notes" style="margin:0">The input of 2 divided by three equal weights results in 1, 1, 0 from the Original, which ignores the proportional requirement. The contract mandates shares sum to the total, but the Original output fails to distribute the value across all positive weights.</p>
+             <div class="meta-label">AI Evidence & Reasoning (85% confidence)</div>
+             <p class="notes" style="margin:4px 0 6px"><strong>Rounding strategy for remainder distribution is not specified</strong></p>
+             <p class="notes" style="margin:0">The contract requires shares to sum to the total but does not define how to distribute the remainder caused by rounding. The discrepancy between [0.67, 0.67, 0.66] and [0.66, 0.67, 0.67] arises because the specification fails to dictate whether the remainder should be applied to the first or last element.</p>
            </div>
         <div class="proof-strip">
              <span>Differential Killing Proof:</span>
@@ -474,7 +474,7 @@ import * as target from &quot;../src/unitLedger.js&quot;;
 describe(&quot;Doppelganger Spec Protection (unitLedger)&quot;, () =&gt; {
   // @pins-current-behavior
   it(&quot;closes behavioural test gap on edge input&quot;, () =&gt; {
-    expect((target as Record&lt;string, Function&gt;)[&quot;allocateByWeights&quot;](2, [1,1,1], null)).toEqual([1,1,0]);
+    expect((target as Record&lt;string, Function&gt;)[&quot;allocateByWeights&quot;](2, [1,1,1])).toEqual([0.67,0.67,0.66]);
   });
 });
 </code></pre>
@@ -487,46 +487,46 @@ describe(&quot;Doppelganger Spec Protection (unitLedger)&quot;, () =&gt; {
     <h2>Structured investigation log (tail 40)</h2>
     <table>
       <thead><tr><th>Seq</th><th>Timestamp</th><th>Agent</th><th>Module</th><th>Event</th></tr></thead>
-      <tbody><tr><td class="mono">75</td><td class="mono">2026-12-19T01:28:29.973Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 33 (9692s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752805654, result=divergence).</td></tr>
-<tr><td class="mono">76</td><td class="mono">2026-12-19T01:33:30.481Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 34 (9992s elapsed): deepened src/naturalSort.ts with 3 UTC inputs (seed=264083856, result=divergence).</td></tr>
-<tr><td class="mono">77</td><td class="mono">2026-12-19T01:38:31.098Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 35 (10293s elapsed): deepened src/paginate.ts with 8 UTC inputs (seed=345919511, result=divergence).</td></tr>
-<tr><td class="mono">78</td><td class="mono">2026-12-19T01:43:31.674Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 36 (10594s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273842529, result=verified).</td></tr>
-<tr><td class="mono">79</td><td class="mono">2026-12-19T01:48:32.239Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 37 (10894s elapsed): deepened src/unitLedger.ts with 10 UTC inputs (seed=502681303, result=divergence).</td></tr>
-<tr><td class="mono">80</td><td class="mono">2026-12-19T01:53:32.792Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 38 (11195s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345189094, result=verified).</td></tr>
-<tr><td class="mono">81</td><td class="mono">2026-12-19T01:58:33.414Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 39 (11495s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752865696, result=divergence).</td></tr>
-<tr><td class="mono">82</td><td class="mono">2026-12-19T02:03:33.968Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 40 (11796s elapsed): deepened src/naturalSort.ts with 7 UTC inputs (seed=264143898, result=divergence).</td></tr>
-<tr><td class="mono">83</td><td class="mono">2026-12-19T02:08:34.562Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 41 (12096s elapsed): deepened src/paginate.ts with 2 UTC inputs (seed=345979553, result=divergence).</td></tr>
-<tr><td class="mono">84</td><td class="mono">2026-12-19T02:13:35.171Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 42 (12397s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273902571, result=verified).</td></tr>
-<tr><td class="mono">85</td><td class="mono">2026-12-19T02:18:35.787Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 43 (12698s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502741345, result=divergence).</td></tr>
-<tr><td class="mono">86</td><td class="mono">2026-12-19T02:23:36.383Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 44 (12998s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345249136, result=verified).</td></tr>
-<tr><td class="mono">87</td><td class="mono">2026-12-19T02:28:36.951Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 45 (13299s elapsed): deepened src/dateWindow.ts with 5 UTC inputs (seed=752925738, result=divergence).</td></tr>
-<tr><td class="mono">88</td><td class="mono">2026-12-19T02:33:37.557Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 46 (13599s elapsed): deepened src/naturalSort.ts with 3 UTC inputs (seed=264203940, result=divergence).</td></tr>
-<tr><td class="mono">89</td><td class="mono">2026-12-19T02:38:38.056Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 47 (13900s elapsed): deepened src/paginate.ts with 5 UTC inputs (seed=346039595, result=divergence).</td></tr>
-<tr><td class="mono">90</td><td class="mono">2026-12-19T02:43:38.689Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 48 (14200s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273962613, result=verified).</td></tr>
-<tr><td class="mono">91</td><td class="mono">2026-12-19T02:48:39.286Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 49 (14501s elapsed): deepened src/unitLedger.ts with 1 UTC inputs (seed=502801387, result=divergence).</td></tr>
-<tr><td class="mono">92</td><td class="mono">2026-12-19T02:53:39.891Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 50 (14802s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345309178, result=verified).</td></tr>
-<tr><td class="mono">93</td><td class="mono">2026-12-19T02:58:40.450Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 51 (15102s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752985780, result=divergence).</td></tr>
-<tr><td class="mono">94</td><td class="mono">2026-12-19T03:03:41.029Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 52 (15403s elapsed): deepened src/naturalSort.ts with 30 UTC inputs (seed=264263982, result=divergence).</td></tr>
-<tr><td class="mono">95</td><td class="mono">2026-12-19T03:08:41.417Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 53 (15703s elapsed): deepened src/paginate.ts with 2 UTC inputs (seed=346099637, result=divergence).</td></tr>
-<tr><td class="mono">96</td><td class="mono">2026-12-19T03:13:42.020Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 54 (16004s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274022655, result=verified).</td></tr>
-<tr><td class="mono">97</td><td class="mono">2026-12-19T03:18:42.595Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 55 (16304s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502861429, result=divergence).</td></tr>
-<tr><td class="mono">98</td><td class="mono">2026-12-19T03:23:43.116Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 56 (16605s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345369220, result=verified).</td></tr>
-<tr><td class="mono">99</td><td class="mono">2026-12-19T03:28:43.756Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 57 (16906s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=753045822, result=divergence).</td></tr>
-<tr><td class="mono">100</td><td class="mono">2026-12-19T03:33:44.400Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 58 (17206s elapsed): deepened src/naturalSort.ts with 13 UTC inputs (seed=264324024, result=divergence).</td></tr>
-<tr><td class="mono">101</td><td class="mono">2026-12-19T03:38:44.952Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 59 (17507s elapsed): deepened src/paginate.ts with 1 UTC inputs (seed=346159679, result=divergence).</td></tr>
-<tr><td class="mono">102</td><td class="mono">2026-12-19T03:43:45.535Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 60 (17807s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274082697, result=verified).</td></tr>
-<tr><td class="mono">103</td><td class="mono">2026-12-19T03:48:46.135Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 61 (18108s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502921471, result=divergence).</td></tr>
-<tr><td class="mono">104</td><td class="mono">2026-12-19T03:53:46.701Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 62 (18409s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345429262, result=verified).</td></tr>
-<tr><td class="mono">105</td><td class="mono">2026-12-19T03:58:47.392Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 63 (18709s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=753105864, result=divergence).</td></tr>
-<tr><td class="mono">106</td><td class="mono">2026-12-19T04:03:47.978Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 64 (19010s elapsed): deepened src/naturalSort.ts with 29 UTC inputs (seed=264384066, result=divergence).</td></tr>
-<tr><td class="mono">107</td><td class="mono">2026-12-19T04:08:48.509Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 65 (19310s elapsed): deepened src/paginate.ts with 4 UTC inputs (seed=346219721, result=divergence).</td></tr>
-<tr><td class="mono">108</td><td class="mono">2026-12-19T04:13:49.037Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 66 (19611s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274142739, result=verified).</td></tr>
-<tr><td class="mono">109</td><td class="mono">2026-12-19T04:18:49.631Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 67 (19911s elapsed): deepened src/unitLedger.ts with 1 UTC inputs (seed=502981513, result=divergence).</td></tr>
-<tr><td class="mono">110</td><td class="mono">2026-12-19T04:23:50.289Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 68 (20212s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345489304, result=verified).</td></tr>
-<tr><td class="mono">111</td><td class="mono">2026-12-19T04:28:50.847Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 69 (20513s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=753165906, result=divergence).</td></tr>
-<tr><td class="mono">112</td><td class="mono">2026-12-19T04:33:51.423Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 70 (20813s elapsed): deepened src/naturalSort.ts with 23 UTC inputs (seed=264444108, result=divergence).</td></tr>
-<tr><td class="mono">113</td><td class="mono">2026-12-19T04:38:51.951Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 71 (21114s elapsed): deepened src/paginate.ts with 4 UTC inputs (seed=346279763, result=divergence).</td></tr>
-<tr><td class="mono">114</td><td class="mono">2026-12-19T04:43:52.470Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 72 (21414s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274202781, result=verified).</td></tr></tbody>
+      <tbody><tr><td class="mono">75</td><td class="mono">2026-12-21T01:42:59.166Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 33 (9761s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752805654, result=divergence).</td></tr>
+<tr><td class="mono">76</td><td class="mono">2026-12-21T01:47:59.863Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 34 (10061s elapsed): deepened src/naturalSort.ts with 3 UTC inputs (seed=264083856, result=divergence).</td></tr>
+<tr><td class="mono">77</td><td class="mono">2026-12-21T01:53:00.949Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 35 (10362s elapsed): deepened src/paginate.ts with 8 UTC inputs (seed=345919511, result=divergence).</td></tr>
+<tr><td class="mono">78</td><td class="mono">2026-12-21T01:58:01.393Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 36 (10663s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273842529, result=verified).</td></tr>
+<tr><td class="mono">79</td><td class="mono">2026-12-21T02:03:02.728Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 37 (10964s elapsed): deepened src/unitLedger.ts with 10 UTC inputs (seed=502681303, result=divergence).</td></tr>
+<tr><td class="mono">80</td><td class="mono">2026-12-21T02:08:03.320Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 38 (11265s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345189094, result=verified).</td></tr>
+<tr><td class="mono">81</td><td class="mono">2026-12-21T02:13:03.999Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 39 (11566s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752865696, result=divergence).</td></tr>
+<tr><td class="mono">82</td><td class="mono">2026-12-21T02:18:04.627Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 40 (11866s elapsed): deepened src/naturalSort.ts with 1 UTC inputs (seed=264143898, result=divergence).</td></tr>
+<tr><td class="mono">83</td><td class="mono">2026-12-21T02:23:04.931Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 41 (12167s elapsed): deepened src/paginate.ts with 2 UTC inputs (seed=345979553, result=divergence).</td></tr>
+<tr><td class="mono">84</td><td class="mono">2026-12-21T02:28:05.277Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 42 (12467s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273902571, result=verified).</td></tr>
+<tr><td class="mono">85</td><td class="mono">2026-12-21T02:33:05.623Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 43 (12768s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502741345, result=divergence).</td></tr>
+<tr><td class="mono">86</td><td class="mono">2026-12-21T02:38:05.977Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 44 (13068s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345249136, result=verified).</td></tr>
+<tr><td class="mono">87</td><td class="mono">2026-12-21T02:43:06.306Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 45 (13368s elapsed): deepened src/dateWindow.ts with 5 UTC inputs (seed=752925738, result=divergence).</td></tr>
+<tr><td class="mono">88</td><td class="mono">2026-12-21T02:48:06.641Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 46 (13669s elapsed): deepened src/naturalSort.ts with 1 UTC inputs (seed=264203940, result=divergence).</td></tr>
+<tr><td class="mono">89</td><td class="mono">2026-12-21T02:53:06.989Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 47 (13969s elapsed): deepened src/paginate.ts with 5 UTC inputs (seed=346039595, result=divergence).</td></tr>
+<tr><td class="mono">90</td><td class="mono">2026-12-21T02:58:07.322Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 48 (14269s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=273962613, result=verified).</td></tr>
+<tr><td class="mono">91</td><td class="mono">2026-12-21T03:03:07.667Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 49 (14570s elapsed): deepened src/unitLedger.ts with 1 UTC inputs (seed=502801387, result=divergence).</td></tr>
+<tr><td class="mono">92</td><td class="mono">2026-12-21T03:08:08.019Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 50 (14870s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345309178, result=verified).</td></tr>
+<tr><td class="mono">93</td><td class="mono">2026-12-21T03:13:08.337Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 51 (15170s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=752985780, result=divergence).</td></tr>
+<tr><td class="mono">94</td><td class="mono">2026-12-21T03:18:08.649Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 52 (15471s elapsed): deepened src/naturalSort.ts with 9 UTC inputs (seed=264263982, result=divergence).</td></tr>
+<tr><td class="mono">95</td><td class="mono">2026-12-21T03:23:09.020Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 53 (15771s elapsed): deepened src/paginate.ts with 2 UTC inputs (seed=346099637, result=divergence).</td></tr>
+<tr><td class="mono">96</td><td class="mono">2026-12-21T03:28:09.380Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 54 (16071s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274022655, result=verified).</td></tr>
+<tr><td class="mono">97</td><td class="mono">2026-12-21T03:33:09.739Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 55 (16372s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502861429, result=divergence).</td></tr>
+<tr><td class="mono">98</td><td class="mono">2026-12-21T03:38:10.095Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 56 (16672s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345369220, result=verified).</td></tr>
+<tr><td class="mono">99</td><td class="mono">2026-12-21T03:43:10.444Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 57 (16972s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=753045822, result=divergence).</td></tr>
+<tr><td class="mono">100</td><td class="mono">2026-12-21T03:48:10.822Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 58 (17273s elapsed): deepened src/naturalSort.ts with 1 UTC inputs (seed=264324024, result=divergence).</td></tr>
+<tr><td class="mono">101</td><td class="mono">2026-12-21T03:53:11.173Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 59 (17573s elapsed): deepened src/paginate.ts with 1 UTC inputs (seed=346159679, result=divergence).</td></tr>
+<tr><td class="mono">102</td><td class="mono">2026-12-21T03:58:11.531Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 60 (17873s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274082697, result=verified).</td></tr>
+<tr><td class="mono">103</td><td class="mono">2026-12-21T04:03:11.909Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 61 (18174s elapsed): deepened src/unitLedger.ts with 2 UTC inputs (seed=502921471, result=divergence).</td></tr>
+<tr><td class="mono">104</td><td class="mono">2026-12-21T04:08:12.247Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 62 (18474s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345429262, result=verified).</td></tr>
+<tr><td class="mono">105</td><td class="mono">2026-12-21T04:13:12.569Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 63 (18774s elapsed): deepened src/dateWindow.ts with 2 UTC inputs (seed=753105864, result=divergence).</td></tr>
+<tr><td class="mono">106</td><td class="mono">2026-12-21T04:18:12.916Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 64 (19075s elapsed): deepened src/naturalSort.ts with 3 UTC inputs (seed=264384066, result=divergence).</td></tr>
+<tr><td class="mono">107</td><td class="mono">2026-12-21T04:23:13.272Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 65 (19375s elapsed): deepened src/paginate.ts with 4 UTC inputs (seed=346219721, result=divergence).</td></tr>
+<tr><td class="mono">108</td><td class="mono">2026-12-21T04:28:13.619Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 66 (19676s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274142739, result=verified).</td></tr>
+<tr><td class="mono">109</td><td class="mono">2026-12-21T04:33:13.967Z</td><td class="mono">fuzzer</td><td class="mono">src/unitLedger.ts</td><td>Unattended cycle 67 (19976s elapsed): deepened src/unitLedger.ts with 1 UTC inputs (seed=502981513, result=divergence).</td></tr>
+<tr><td class="mono">110</td><td class="mono">2026-12-21T04:38:14.311Z</td><td class="mono">fuzzer</td><td class="mono">src/csvParser.ts</td><td>Unattended cycle 68 (20276s elapsed): deepened src/csvParser.ts with 250 UTC inputs (seed=345489304, result=verified).</td></tr>
+<tr><td class="mono">111</td><td class="mono">2026-12-21T04:43:14.628Z</td><td class="mono">fuzzer</td><td class="mono">src/dateWindow.ts</td><td>Unattended cycle 69 (20577s elapsed): deepened src/dateWindow.ts with 1 UTC inputs (seed=753165906, result=divergence).</td></tr>
+<tr><td class="mono">112</td><td class="mono">2026-12-21T04:48:15.023Z</td><td class="mono">fuzzer</td><td class="mono">src/naturalSort.ts</td><td>Unattended cycle 70 (20877s elapsed): deepened src/naturalSort.ts with 6 UTC inputs (seed=264444108, result=divergence).</td></tr>
+<tr><td class="mono">113</td><td class="mono">2026-12-21T04:53:15.375Z</td><td class="mono">fuzzer</td><td class="mono">src/paginate.ts</td><td>Unattended cycle 71 (21177s elapsed): deepened src/paginate.ts with 4 UTC inputs (seed=346279763, result=divergence).</td></tr>
+<tr><td class="mono">114</td><td class="mono">2026-12-21T04:58:15.721Z</td><td class="mono">fuzzer</td><td class="mono">src/schemaGuard.ts</td><td>Unattended cycle 72 (21478s elapsed): deepened src/schemaGuard.ts with 250 UTC inputs (seed=274202781, result=verified).</td></tr></tbody>
     </table>
   </main>
 </body>

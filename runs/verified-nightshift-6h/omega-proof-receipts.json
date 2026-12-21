@@ -1,20 +1,20 @@
 [
   {
-    "id": "opr-61f930107e48b276",
+    "id": "opr-a95aa8003c014baa",
     "protocol": "omega-evidence-proof/v0",
     "status": "passed",
     "passed": true,
     "surface": "doppelganger-module-audit",
     "source": "doppelganger-gatekeeper",
-    "generatedAt": "2026-12-18T22:47:23.478Z",
-    "createdAt": "2026-12-18T22:47:23.483Z",
-    "fingerprint": "61f930107e48b276a7b4e9044cf7883e127c5cc0b67175fa1446f70487280ae1",
+    "generatedAt": "2026-12-20T23:03:32.905Z",
+    "createdAt": "2026-12-20T23:03:32.909Z",
+    "fingerprint": "a95aa8003c014baa254605d414cde43262fc4070845817de91d813d4ee8ea245",
     "summary": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
       "passed": true,
       "surface": "doppelganger-module-audit",
-      "generatedAt": "2026-12-18T22:47:23.478Z",
+      "generatedAt": "2026-12-20T23:03:32.905Z",
       "checks": 3,
       "failedChecks": 0,
       "warningChecks": 0,
@@ -25,7 +25,7 @@
     "receipt": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
-      "generatedAt": "2026-12-18T22:47:23.478Z",
+      "generatedAt": "2026-12-20T23:03:32.905Z",
       "surface": "doppelganger-module-audit",
       "subject": {
         "kind": "module",
@@ -44,7 +44,7 @@
           "id": "contamination-canary",
           "status": "passed",
           "assertions": [
-            "Contamination canary score 0.26 <= 0.80."
+            "Contamination canary score 0.21 <= 0.80."
           ]
         },
         {
@@ -65,12 +65,12 @@
       },
       "metrics": {
         "fuzzIterationsCompleted": 250,
-        "contaminationScore": 0.2569,
+        "contaminationScore": 0.2112,
         "sourceEdits": 0
       },
       "integrity": {
         "algorithm": "sha256",
-        "digest": "2338358498ed907fe998acf7e0c4abc0784c074398efe050f8584674c20b648c"
+        "digest": "60b87fa288369678b176e625eeb2d383db56d612ae0ddf21a3603bb9609fe334"
       }
     },
     "tags": [
@@ -84,21 +84,21 @@
     ]
   },
   {
-    "id": "opr-b446eb21b2022ebb",
+    "id": "opr-a11ab209bc90f8db",
     "protocol": "omega-evidence-proof/v0",
     "status": "passed",
     "passed": true,
     "surface": "doppelganger-module-audit",
     "source": "doppelganger-gatekeeper",
-    "generatedAt": "2026-12-18T22:48:35.311Z",
-    "createdAt": "2026-12-18T22:48:35.313Z",
-    "fingerprint": "b446eb21b2022ebb83ed0dfd221e09d3c1af4a91cb49be37dd21c7fd32222dbe",
+    "generatedAt": "2026-12-20T23:04:34.160Z",
+    "createdAt": "2026-12-20T23:04:34.161Z",
+    "fingerprint": "a11ab209bc90f8dbdb3db6cd242cc473a7a51679cbe914af847160cdaa28170a",
     "summary": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
       "passed": true,
       "surface": "doppelganger-module-audit",
-      "generatedAt": "2026-12-18T22:48:35.311Z",
+      "generatedAt": "2026-12-20T23:04:34.160Z",
       "checks": 4,
       "failedChecks": 0,
       "warningChecks": 0,
@@ -109,7 +109,7 @@
     "receipt": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
-      "generatedAt": "2026-12-18T22:48:35.311Z",
+      "generatedAt": "2026-12-20T23:04:34.160Z",
       "surface": "doppelganger-module-audit",
       "subject": {
         "kind": "module",
@@ -128,7 +128,7 @@
           "id": "contamination-canary",
           "status": "passed",
           "assertions": [
-            "Contamination canary score 0.17 <= 0.80."
+            "Contamination canary score 0.18 <= 0.80."
           ]
         },
         {
@@ -156,12 +156,12 @@
       },
       "metrics": {
         "fuzzIterationsCompleted": 1,
-        "contaminationScore": 0.1712,
+        "contaminationScore": 0.18,
         "sourceEdits": 0
       },
       "integrity": {
         "algorithm": "sha256",
-        "digest": "ace4086985d2a05f84d7745ac942e4270e2b74198a3cf9e4bd3a83cb8365197a"
+        "digest": "9e27acbdbd81c20a8b995cd79df0a79533ece193eb5f95d7d4c8b2f835b554e1"
       }
     },
     "tags": [
@@ -175,21 +175,21 @@
     ]
   },
   {
-    "id": "opr-52a7238b874797a5",
+    "id": "opr-dfc26522904c1d50",
     "protocol": "omega-evidence-proof/v0",
     "status": "passed",
     "passed": true,
     "surface": "doppelganger-module-audit",
     "source": "doppelganger-gatekeeper",
-    "generatedAt": "2026-12-18T22:49:44.458Z",
-    "createdAt": "2026-12-18T22:49:44.460Z",
-    "fingerprint": "52a7238b874797a5c23143f7142d1c5d9f435ebb52a0fe9185a131f7f345582e",
+    "generatedAt": "2026-12-20T23:05:21.779Z",
+    "createdAt": "2026-12-20T23:05:21.780Z",
+    "fingerprint": "dfc26522904c1d50c94d1ec6385b7d386d9564527bd198948cbd0cc6aa73acfb",
     "summary": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
       "passed": true,
       "surface": "doppelganger-module-audit",
-      "generatedAt": "2026-12-18T22:49:44.458Z",
+      "generatedAt": "2026-12-20T23:05:21.779Z",
       "checks": 4,
       "failedChecks": 0,
       "warningChecks": 0,
@@ -200,7 +200,7 @@
     "receipt": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
-      "generatedAt": "2026-12-18T22:49:44.458Z",
+      "generatedAt": "2026-12-20T23:05:21.779Z",
       "surface": "doppelganger-module-audit",
       "subject": {
         "kind": "module",
@@ -219,14 +219,14 @@
           "id": "contamination-canary",
           "status": "passed",
           "assertions": [
-            "Contamination canary score 0.07 <= 0.80."
+            "Contamination canary score 0.05 <= 0.80."
           ]
         },
         {
           "id": "differential-fuzzing",
           "status": "passed",
           "assertions": [
-            "Completed 8/250 UTC fast-check cases (seed=263743618, outcome=spec-gap)."
+            "Completed 2/250 UTC fast-check cases (seed=263743618, outcome=spec-gap)."
           ]
         },
         {
@@ -246,13 +246,13 @@
         ]
       },
       "metrics": {
-        "fuzzIterationsCompleted": 8,
-        "contaminationScore": 0.0687,
+        "fuzzIterationsCompleted": 2,
+        "contaminationScore": 0.0533,
         "sourceEdits": 0
       },
       "integrity": {
         "algorithm": "sha256",
-        "digest": "26da32bdf536bce90bd06f32d2632fe396b091f4b55f60229adccb5227f2353f"
+        "digest": "fe0f7c6bdc14fbd5d99b7e86a9ae2dcaa0318c863b665de8dac60866ef4a34a1"
       }
     },
     "tags": [
@@ -266,21 +266,21 @@
     ]
   },
   {
-    "id": "opr-2e6388c06d3e0bce",
+    "id": "opr-6e92cc3fb4765c3d",
     "protocol": "omega-evidence-proof/v0",
     "status": "passed",
     "passed": true,
     "surface": "doppelganger-module-audit",
     "source": "doppelganger-gatekeeper",
-    "generatedAt": "2026-12-18T22:51:52.797Z",
-    "createdAt": "2026-12-18T22:51:52.798Z",
-    "fingerprint": "2e6388c06d3e0bce86a1b9849a4372d684ad25f0732e250265b897847bc79f95",
+    "generatedAt": "2026-12-20T23:06:13.909Z",
+    "createdAt": "2026-12-20T23:06:13.910Z",
+    "fingerprint": "6e92cc3fb4765c3d24b18ab311c1f915adc03eaf734e723103c868b30b395bb6",
     "summary": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
       "passed": true,
       "surface": "doppelganger-module-audit",
-      "generatedAt": "2026-12-18T22:51:52.797Z",
+      "generatedAt": "2026-12-20T23:06:13.909Z",
       "checks": 4,
       "failedChecks": 0,
       "warningChecks": 0,
@@ -291,7 +291,7 @@
     "receipt": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
-      "generatedAt": "2026-12-18T22:51:52.797Z",
+      "generatedAt": "2026-12-20T23:06:13.909Z",
       "surface": "doppelganger-module-audit",
       "subject": {
         "kind": "module",
@@ -310,7 +310,7 @@
           "id": "contamination-canary",
           "status": "passed",
           "assertions": [
-            "Contamination canary score 0.35 <= 0.80."
+            "Contamination canary score 0.41 <= 0.80."
           ]
         },
         {
@@ -338,12 +338,12 @@
       },
       "metrics": {
         "fuzzIterationsCompleted": 3,
-        "contaminationScore": 0.3484,
+        "contaminationScore": 0.4076,
         "sourceEdits": 0
       },
       "integrity": {
         "algorithm": "sha256",
-        "digest": "84bbd41aaf435872e33b0e689c9872c8057fb5776042735c11cb1a9600c32fb7"
+        "digest": "fbe656ac00ebefa3199c2d422a7f4cdc271a18e11adc9247e137cb9b0a7afc53"
       }
     },
     "tags": [
@@ -357,21 +357,21 @@
     ]
   },
   {
-    "id": "opr-298ef2e361799151",
+    "id": "opr-a3408ac56366d1c7",
     "protocol": "omega-evidence-proof/v0",
     "status": "passed",
     "passed": true,
     "surface": "doppelganger-module-audit",
     "source": "doppelganger-gatekeeper",
-    "generatedAt": "2026-12-18T22:52:08.918Z",
-    "createdAt": "2026-12-18T22:52:08.920Z",
-    "fingerprint": "298ef2e361799151785c009f3c0c83d9ec3621736068ecbdb6efbe9f96ac3c62",
+    "generatedAt": "2026-12-20T23:06:33.671Z",
+    "createdAt": "2026-12-20T23:06:33.672Z",
+    "fingerprint": "a3408ac56366d1c7e46172a1470e874fb5287bd5066cab6322f530a1fd0fa9fc",
     "summary": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
       "passed": true,
       "surface": "doppelganger-module-audit",
-      "generatedAt": "2026-12-18T22:52:08.918Z",
+      "generatedAt": "2026-12-20T23:06:33.671Z",
       "checks": 3,
       "failedChecks": 0,
       "warningChecks": 0,
@@ -382,7 +382,7 @@
     "receipt": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
-      "generatedAt": "2026-12-18T22:52:08.918Z",
+      "generatedAt": "2026-12-20T23:06:33.671Z",
       "surface": "doppelganger-module-audit",
       "subject": {
         "kind": "module",
@@ -401,7 +401,7 @@
           "id": "contamination-canary",
           "status": "passed",
           "assertions": [
-            "Contamination canary score 0.24 <= 0.80."
+            "Contamination canary score 0.22 <= 0.80."
           ]
         },
         {
@@ -422,12 +422,12 @@
       },
       "metrics": {
         "fuzzIterationsCompleted": 250,
-        "contaminationScore": 0.2401,
+        "contaminationScore": 0.2165,
         "sourceEdits": 0
       },
       "integrity": {
         "algorithm": "sha256",
-        "digest": "6b90b17d6425140817558260c244d61524c985d99af7c2165405d29383d8a247"
+        "digest": "cc50934a2317a2b954c6a9abd8fc87ef286f635a2236c13dc14396b67b2f53b9"
       }
     },
     "tags": [
@@ -441,21 +441,21 @@
     ]
   },
   {
-    "id": "opr-b347359eab9ae438",
+    "id": "opr-6dbf672a1b547a7c",
     "protocol": "omega-evidence-proof/v0",
     "status": "passed",
     "passed": true,
     "surface": "doppelganger-module-audit",
     "source": "doppelganger-gatekeeper",
-    "generatedAt": "2026-12-18T22:53:11.471Z",
-    "createdAt": "2026-12-18T22:53:11.472Z",
-    "fingerprint": "b347359eab9ae4385b9163521f9bbc306d5fd64ecb62c2fcf4b82152e825ee1b",
+    "generatedAt": "2026-12-20T23:07:33.898Z",
+    "createdAt": "2026-12-20T23:07:33.899Z",
+    "fingerprint": "6dbf672a1b547a7cf48c8a76efbda4542bdd319a144074e88db34876d170977b",
     "summary": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
       "passed": true,
       "surface": "doppelganger-module-audit",
-      "generatedAt": "2026-12-18T22:53:11.471Z",
+      "generatedAt": "2026-12-20T23:07:33.898Z",
       "checks": 4,
       "failedChecks": 0,
       "warningChecks": 0,
@@ -466,7 +466,7 @@
     "receipt": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
-      "generatedAt": "2026-12-18T22:53:11.471Z",
+      "generatedAt": "2026-12-20T23:07:33.898Z",
       "surface": "doppelganger-module-audit",
       "subject": {
         "kind": "module",
@@ -513,12 +513,12 @@
       },
       "metrics": {
         "fuzzIterationsCompleted": 1,
-        "contaminationScore": 0.1162,
+        "contaminationScore": 0.1188,
         "sourceEdits": 0
       },
       "integrity": {
         "algorithm": "sha256",
-        "digest": "7055e2e29f45229727adc92b5ab287864086cffd446345667f91ed125b237139"
+        "digest": "4ec265dee8faeeea726c9d2cb5aa987e3d01254ec672cf82782f9213f5f77a12"
       }
     },
     "tags": [
@@ -532,21 +532,21 @@
     ]
   },
   {
-    "id": "opr-8c57cd6d82a0fe27",
+    "id": "opr-87ebc86a53036b9c",
     "protocol": "omega-evidence-proof/v0",
     "status": "passed",
     "passed": true,
     "surface": "doppelganger-nightshift-release-gate",
     "source": "doppelganger-nightshift-gatekeeper",
-    "generatedAt": "2026-12-19T04:46:57.622Z",
-    "createdAt": "2026-12-19T04:46:57.645Z",
-    "fingerprint": "8c57cd6d82a0fe2729209a89d3e88c4f808724bd0057ef53e04a288974e03418",
+    "generatedAt": "2026-12-21T05:00:17.851Z",
+    "createdAt": "2026-12-21T05:00:17.866Z",
+    "fingerprint": "87ebc86a53036b9c71b0018e9b25a9041849667ac0568aa0aaec1b8e07cf40e5",
     "summary": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
       "passed": true,
       "surface": "doppelganger-nightshift-release-gate",
-      "generatedAt": "2026-12-19T04:46:57.622Z",
+      "generatedAt": "2026-12-21T05:00:17.851Z",
       "checks": 4,
       "failedChecks": 0,
       "warningChecks": 0,
@@ -557,7 +557,7 @@
     "receipt": {
       "protocol": "omega-evidence-proof/v0",
       "status": "passed",
-      "generatedAt": "2026-12-19T04:46:57.622Z",
+      "generatedAt": "2026-12-21T05:00:17.851Z",
       "surface": "doppelganger-nightshift-release-gate",
       "subject": {
         "kind": "shift-run",
@@ -576,7 +576,7 @@
           "id": "zero-production-source-edits",
           "status": "passed",
           "assertions": [
-            "Zero production src/ files modified; clean-room twins discarded after fuzzing."
+            "Verified SHA-256 src/ manifest unchanged across 6 files (190f1ab7b44d38c0)."
           ]
         },
         {
@@ -590,7 +590,7 @@
           "id": "sonar-quality-gate",
           "status": "passed",
           "assertions": [
-            "Sonar gate status: ADVISORY_LOCAL."
+            "Sonar gate status: PASS."
           ]
         }
       ],
@@ -607,14 +607,14 @@
       },
       "metrics": {
         "modulesAudited": 6,
-        "totalFuzzCasesExecuted": 6780,
+        "totalFuzzCasesExecuted": 6653,
         "shiftCyclesCompleted": 72,
         "crashRecoveryCount": 0,
         "sourceEdits": 0
       },
       "integrity": {
         "algorithm": "sha256",
-        "digest": "f237f5fb064ad64598de20c07028c338929eb0eafcf6ad7d43bf5484ef013a48"
+        "digest": "9ada8b57a8ab5f48808dd5ed4c3b4058a3f24f6e5534a8eac482f7cb426993d3"
       }
     },
     "tags": [
